@@ -1562,6 +1562,7 @@ canvas{touch-action:none}
 </div>
 
 <nav id="rail" aria-label="功能">
+  <button class="railbtn" id="railBrief" aria-label="今日帝国简报"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5h11v14H7a2 2 0 0 1-2-2z"/><path d="M16 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/></svg><span>简报</span><i class="bdg" id="bdgBrief"></i></button>
   <button class="railbtn" id="railTasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 11l2 2 4-4M9 17h6"/></svg><span>任务</span><i class="bdg" id="bdgTasks"></i></button>
   <button class="railbtn" id="railAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20h7M10 17h4l.6 3H9.4z"/></svg><span>成就</span><i class="bdg" id="bdgAch"></i></button>
   <button class="railbtn" id="railOrders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16l-1.5 9h-13z"/><path d="M8 7a4 4 0 0 1 8 0M9 20h.01M17 20h.01"/></svg><span>订单</span><i class="bdg" id="bdgOrders"></i></button>
@@ -7094,7 +7095,7 @@ function openBiz(){
 window.__openBiz=openBiz;
 setTimeout(()=>{
   if(location.search.includes("bizevent=1")){ openBiz(); return; }
-  if(S.tut.done&&S.totalEarned>1000&&!(S.biz.done&&S.biz.date===todayStr())
+  if(S.tut.done&&S.totalEarned>1000&&!(S.biz.done&&S.biz.date===dayStr())
      &&!document.querySelector(".mask.show")) openBiz();
 },3500);
 
@@ -7723,6 +7724,84 @@ if(lvEl&&avEl&&window.MutationObserver){
   if(window.__markStage) __markStage('界面脚本就绪，等待3D');
 })();
 
+</script>
+
+<!-- ===== 第三次会议落地: 今日帝国简报(次日回流第一分钟目标) ===== -->
+<style>
+.brief-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.brief-stat{background:linear-gradient(168deg,#1E3A6E,#12264A);border:1.5px solid rgba(255,215,140,.55);border-radius:14px;padding:9px 6px;text-align:center;color:#FFF6DE}
+.brief-stat b{display:block;font-size:15px;color:#FFD97A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brief-stat span{font-size:10px;font-weight:800;opacity:.85}
+.brief-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;font-family:inherit;
+ background:linear-gradient(145deg,#FFFDF6,#FFF3D6);border:2px solid #F0DFA8;border-radius:16px;padding:11px 12px;margin-top:9px;color:#2b2118}
+.brief-item:active{transform:translateY(2px)}
+.brief-item .bi-no{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#FFE29A,#FFBE45);color:#5A3A00;font-weight:900;font-size:14px}
+.brief-item .bi-info{flex:1;min-width:0}
+.brief-item .bi-t{font-size:14px;font-weight:900}
+.brief-item .bi-d{font-size:11.5px;font-weight:700;color:#8a6a1e;margin-top:1px}
+.brief-item .bi-go{flex:none;font-size:12px;font-weight:900;color:#B42318}
+.brief-tomorrow{margin-top:13px;background:#12264A;border:1.5px dashed rgba(255,215,140,.7);border-radius:14px;padding:10px 12px;color:#FFF6DE;font-size:12.5px;font-weight:800;line-height:1.55}
+.brief-tomorrow b{color:#FFD97A}
+</style>
+<div class="mask" id="briefMask"><div class="sheet wide">
+  <h2>今日帝国简报</h2>
+  <div class="ord-sub" id="briefSub">董事长，今天最赚钱的三件事</div>
+  <div class="brief-stats">
+    <div class="brief-stat"><b id="briefVal">0</b><span>帝国估值</span></div>
+    <div class="brief-stat"><b id="briefRate">0</b><span>每秒产出</span></div>
+    <div class="brief-stat"><b id="briefBranch">0</b><span>帝国分店</span></div>
+  </div>
+  <div id="briefList"></div>
+  <div class="brief-tomorrow" id="briefTomorrow"></div>
+  <div class="btns"><button class="btn-primary" id="briefClose">开干</button></div>
+</div></div>
+<script>
+(function(){
+  function gid(id){return document.getElementById(id);}
+  function readyTasks(){ try{ ensureTasks(); return S.tasks.list.filter(t=>!t.claimed && taskProg(t)>=t.target).length; }catch(e){ return 0; } }
+  function signedToday(){ try{ return S.sign && S.sign.last===todayStr(); }catch(e){ return true; } }
+  function bizDone(){ try{ return S.biz && S.biz.date===todayStr() && S.biz.done; }catch(e){ return true; } }
+  function actions(){
+    var list=[];
+    var oc=0; try{ ensureOrders(); oc=ordersClaimable(); }catch(e){}
+    if(oc>0) list.push({t:"领大客户订单",d:oc+" 单已完成，装修券等你拿",go:"去领取",act:function(){ openOrders(); }});
+    var rt=readyTasks();
+    if(rt>0) list.push({t:"领每日任务奖励",d:rt+" 个任务已达成，别让奖励过夜",go:"去领取",act:function(){ gid("railTasks").click(); }});
+    if(!signedToday()) list.push({t:"今日签到",d:"连续签到奖励越滚越大，断签重算",go:"去签到",act:function(){ if(window.openSignin) openSignin(); }});
+    if(!bizDone()) list.push({t:"打今日商战",d:"对手在抢市场，今天的事件还没处理",go:"去应战",act:function(){ if(typeof openBiz==="function") openBiz(); }});
+    var goal=""; try{ goal=gid("cbGoal").textContent; }catch(e){}
+    list.push({t:"推进主线目标",d:goal||"跟着主线走，帝国一步步做大",go:"去推进",act:function(){ gid("chapterBar").click(); }});
+    if(oc===0) list.push({t:"盯紧大客户订单",d:"订单进度跟着设施产出走，满了就能领券",go:"去看看",act:function(){ openOrders(); }});
+    return list.slice(0,3);
+  }
+  function actionable(){ var n=0; try{ ensureOrders(); n+=ordersClaimable(); }catch(e){} n+=readyTasks(); if(!signedToday())n++; if(!bizDone())n++; return n; }
+  function refreshBadge(){ var b=gid("bdgBrief"); if(!b) return; var n=actionable(); b.textContent=n>9?"9+":String(n); b.classList.toggle("show",n>0); }
+  function openBrief(){
+    var d=new Date();
+    gid("briefSub").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 · 董事长，今天最赚钱的三件事";
+    try{ gid("briefVal").textContent=fmt(valuation()); }catch(e){}
+    try{ gid("briefRate").textContent="+"+fmtRate(ratePerSec())+"/秒"; }catch(e){}
+    try{ gid("briefBranch").textContent=Object.keys(S.rivals||{}).length+" 家"; }catch(e){}
+    var list=actions(), box=gid("briefList"); box.innerHTML="";
+    list.forEach(function(a,i){
+      var b=document.createElement("button"); b.className="brief-item"; b.type="button";
+      b.innerHTML='<span class="bi-no">'+(i+1)+'</span><span class="bi-info"><span class="bi-t"></span><div class="bi-d"></div></span><span class="bi-go"></span>';
+      b.querySelector(".bi-t").textContent=a.t; b.querySelector(".bi-d").textContent=a.d; b.querySelector(".bi-go").textContent=a.go+" ›";
+      b.addEventListener("click",function(){ gid("briefMask").classList.remove("show"); setTimeout(a.act,60); });
+      box.appendChild(b);
+    });
+    var tomorrow=signedToday()?"明天签到奖励继续涨":"明天记得回来签到，连续奖励别断";
+    gid("briefTomorrow").innerHTML="<b>明日预告：</b>"+tomorrow+"；离线收益最多攒 8 小时，回来先领离线、再看简报。";
+    gid("briefMask").classList.add("show");
+  }
+  gid("railBrief").addEventListener("click",openBrief);
+  gid("briefClose").addEventListener("click",function(){ gid("briefMask").classList.remove("show"); });
+  gid("briefMask").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("show"); });
+  window.openBrief=openBrief; window.refreshBriefBadge=refreshBadge;
+  setTimeout(refreshBadge,1200); setInterval(refreshBadge,15000);
+  if(location.search.includes("brief=1")) setTimeout(openBrief,900);
+})();
 </script>
 </body>
 </html>
