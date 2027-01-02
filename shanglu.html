@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080f1c">
-<title>商路纵横</title>
+<title>丝路纵横</title>
 <style>
 :root{
   color-scheme:dark;
@@ -300,7 +300,7 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
         <g fill="#132336" stroke="#f1ce8b" stroke-width="1.5"><circle cx="12" cy="31" r="2.5"/><circle cx="16" cy="19" r="2.5"/><circle cx="24" cy="29" r="2.5"/><circle cx="34" cy="17" r="2.5"/><circle cx="34" cy="35" r="2.5"/></g>
         <path d="m23 10 1.2 3.5L28 15l-3.8 1.4L23 20l-1.3-3.6L18 15l3.7-1.5Z" fill="#efd094"/>
       </svg>
-      <div><h1>商路纵横</h1><div class="subtitle">一笔连通商路，点亮16城</div></div>
+      <div><h1>丝路纵横</h1><div class="subtitle">从长安出发，一笔连通丝绸之路</div></div>
     </div>
     <div class="header-actions">
       <button id="sound" class="sound" aria-label="关闭音效"><svg class="icon"><use href="#i-sound"/></svg></button>
@@ -311,14 +311,14 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
   <section class="hud glass" aria-label="关卡状态">
     <div class="stat"><span class="stat-label">关卡</span><strong class="stat-value" id="levelValue">01</strong></div>
     <div class="stat"><span class="stat-label">步数</span><strong class="stat-value" id="stepValue">0</strong></div>
-    <div class="stat"><span class="stat-label">已连城市</span><strong class="stat-value" id="cityValue">1<small>/5</small></strong></div>
+    <div class="stat"><span class="stat-label">已连驿站</span><strong class="stat-value" id="cityValue">1<small>/5</small></strong></div>
     <div class="stat"><span class="stat-label">版图点亮</span><strong class="stat-value" id="progressValue">0%</strong></div>
   </section>
 
-  <section class="map" aria-label="商路地图">
+  <section class="map" aria-label="丝路地图">
     <div class="map-grid"></div>
     <div class="map-top">
-      <div class="map-code" id="mapCode">TRADE ATLAS · 001</div>
+      <div class="map-code" id="mapCode">SILK ROAD · 001</div>
       <div class="timer"><svg class="icon"><use href="#i-clock"/></svg><span id="timer">00:00</span></div>
       <svg class="compass" viewBox="0 0 52 60" aria-hidden="true">
         <text x="26" y="8" fill="#d5b67e" font-size="9" text-anchor="middle" font-family="Georgia">N</text>
@@ -331,7 +331,7 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
         <circle cx="26" cy="34" r="2.1" fill="#eaca8c"/>
       </svg>
     </div>
-    <svg id="board" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="点击或拖动画出商路">
+    <svg id="board" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="点击或拖动画出丝路">
       <defs>
         <radialGradient id="goldGlow"><stop stop-color="#f8ce78" stop-opacity=".85"/><stop offset=".35" stop-color="#ecb951" stop-opacity=".35"/><stop offset="1" stop-color="#ecb951" stop-opacity="0"/></radialGradient>
         <radialGradient id="blueGlow"><stop stop-color="#91d2ff" stop-opacity=".8"/><stop offset="1" stop-color="#6cbbff" stop-opacity="0"/></radialGradient>
@@ -347,6 +347,23 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
         <circle cx="45" cy="204" r="83" stroke-dasharray="3 7"/>
         <circle cx="308" cy="171" r="111" stroke-dasharray="2 8"/>
       </g>
+      
+        <g id="silkroad-scene" pointer-events="none">
+          <g fill="#cfe0f2">
+            <circle cx="28" cy="34" r="1.1" opacity=".7"/><circle cx="72" cy="20" r=".8" opacity=".5"/>
+            <circle cx="128" cy="40" r="1" opacity=".6"/><circle cx="196" cy="24" r=".8" opacity=".5"/>
+            <circle cx="252" cy="44" r="1.1" opacity=".65"/><circle cx="312" cy="28" r=".8" opacity=".5"/>
+            <circle cx="340" cy="66" r="1" opacity=".55"/><circle cx="44" cy="82" r=".8" opacity=".45"/>
+          </g>
+          <path d="M322 38a13 13 0 1 0 10 22 16 16 0 1 1-10-22Z" fill="#e8cf96" opacity=".8"/>
+          <path d="M-10 420V372Q70 338 150 362T370 352V420Z" fill="#8a6a3b" opacity=".16"/>
+          <path d="M-10 420V392Q90 362 190 384T370 378V420Z" fill="#a67f45" opacity=".14"/>
+          <g fill="#060f1c" stroke="#d9b878" stroke-width=".7" opacity=".82">
+            <g transform="translate(238 366) scale(.62)"><polygon points="52,6 58,9 53,12 48,20 46,26 45,38 42,38 41,27 30,28 28,38 25,38 24,27 14,26 10,18 18,14 24,18 32,13 38,17 44,10 48,4"/></g>
+            <g transform="translate(282 374) scale(.5)"><polygon points="52,6 58,9 53,12 48,20 46,26 45,38 42,38 41,27 30,28 28,38 25,38 24,27 14,26 10,18 18,14 24,18 32,13 38,17 44,10 48,4"/></g>
+            <g transform="translate(316 380) scale(.4)"><polygon points="52,6 58,9 53,12 48,20 46,26 45,38 42,38 41,27 30,28 28,38 25,38 24,27 14,26 10,18 18,14 24,18 32,13 38,17 44,10 48,4"/></g>
+          </g>
+        </g>
       <g id="roads"></g>
       <g id="routes" pointer-events="none"></g>
       <line id="preview" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>
@@ -360,8 +377,8 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
 
   <div class="status">
     <svg class="icon status-symbol"><use href="#i-info"/></svg>
-    <div id="message" aria-live="polite">从金色起点出发，连接相邻城市</div>
-    <button id="territory" aria-label="查看版图进度"><svg class="icon"><use href="#i-city"/></svg><span id="territoryValue">0/16 城</span></button>
+    <div id="message" aria-live="polite">从金色起点出发，连接相邻驿站</div>
+    <button id="territory" aria-label="查看版图进度"><svg class="icon"><use href="#i-city"/></svg><span id="territoryValue">0/16 站</span></button>
   </div>
 
   <nav class="controls" aria-label="游戏操作">
@@ -370,7 +387,7 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
     <button class="control primary" id="hint"><svg class="icon"><use href="#i-hint"/></svg><span>提示</span><i class="badge" id="hintBadge">3</i></button>
     <button class="control" id="levels"><svg class="icon"><use href="#i-levels"/></svg><span>选关</span></button>
   </nav>
-  <div class="footer">THE MERCHANT ATLAS</div>
+  <div class="footer">THE SILK ROAD</div>
   <div id="overlay" hidden><section class="panel" id="panel" role="dialog" aria-modal="true" aria-label="游戏面板"></section></div>
   <canvas id="particles"></canvas>
   <div id="toast" role="status"></div>
@@ -381,8 +398,12 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
 
 /* ---------- 可独立测试的关卡生成器与求解器 ---------- */
 const CITY_NAMES = Object.freeze([
-  "临渊","望海","栖凤","定远","长乐","归云","听澜","昭明",
-  "沧澜","锦官","云梦","星野","寒山","暖阳","朔方","江南"
+  "长安","武威","张掖","酒泉","敦煌","哈密","吐鲁番","楼兰",
+  "龟兹","于阗","喀什","撒马尔罕","布哈拉","木鹿","巴格达","君士坦丁堡"
+]);
+const CITY_GOODS = Object.freeze([
+  "丝绸","葡萄酒","马匹","夜光杯","壁画","哈密瓜","葡萄干","玉石",
+  "乐舞","和田玉","干果","纸张","地毯","香料","玻璃器","黄金"
 ]);
 
 function seededRandom(seed){
@@ -746,7 +767,7 @@ function updateDailyButton(){
   const complete=!!save.daily[localDate()];
   $("daily").classList.toggle("done",complete);
   $("daily").querySelector("span").textContent=dailyMode?"返回主线":"每日挑战";
-  $("daily").title=complete?"今日挑战已完成":"挑战今日商路";
+  $("daily").title=complete?"今日挑战已完成":"挑战今日丝路";
 }
 function startLevel(number,asDaily=false,date=localDate()){
   clearTimeout(winTimer);
@@ -770,14 +791,14 @@ function startLevel(number,asDaily=false,date=localDate()){
   path=[level.solution[0]];
   steps=0;undoCount=0;hinted=null;finished=false;result=null;
   elapsed=0;clockRunning=false;
-  $("mapCode").textContent=dailyMode?"DAILY · "+dailyDate:"TRADE ATLAS · "+pad(levelNumber,3);
+  $("mapCode").textContent=dailyMode?"DAILY · "+dailyDate:"SILK ROAD · "+pad(levelNumber,3);
   updateDailyButton();
   buildMap();
   renderState();
   syncClock();
   if(dailyMode){
-    setMessage(save.daily[dailyDate]?"今日已完成，可再次挑战更高星级":"每日挑战：一笔连通今日商路","success");
-  }else setMessage("从金色起点出发，连接相邻城市");
+    setMessage(save.daily[dailyDate]?"今日已完成，可再次挑战更高星级":"每日挑战：一笔连通今日丝路","success");
+  }else setMessage("从金色起点出发，连接相邻驿站");
 }
 function updateHUD(){
   const progress=territoryProgress();
@@ -786,7 +807,7 @@ function updateHUD(){
   $("stepValue").textContent=steps;
   $("cityValue").innerHTML=`${path.length}<small>/${level.nodes.length}</small>`;
   $("progressValue").textContent=progress.percent+"%";
-  $("territoryValue").textContent=progress.lit+"/16 城";
+  $("territoryValue").textContent=progress.lit+"/16 站";
   $("undoBadge").innerHTML=save.undos>0?save.undos:icon("play");
   $("hintBadge").innerHTML=save.hints>0?save.hints:icon("play");
   $("undo").disabled=path.length<=1||finished;
@@ -794,13 +815,10 @@ function updateHUD(){
   $("restart").disabled=finished;
   $("levels").disabled=finished;
 }
-function coordinates(node){
-  const e=106+Math.round(node.x/360*16);
-  const n=37-Math.round(node.y/420*14);
-  return `E${e}° N${n}°`;
-}
+const CITY_COORDS={"长安":"E109° N34°","武威":"E103° N38°","张掖":"E101° N39°","酒泉":"E98° N40°","敦煌":"E94° N40°","哈密":"E93° N43°","吐鲁番":"E89° N43°","楼兰":"E90° N41°","龟兹":"E83° N42°","于阗":"E80° N37°","喀什":"E76° N39°","撒马尔罕":"E67° N40°","布哈拉":"E64° N40°","木鹿":"E62° N38°","巴格达":"E44° N33°","君士坦丁堡":"E29° N41°"};
+function coordinates(node){return CITY_COORDS[node.name]||"";}
 
-/* ---------- SVG 商路地图 ---------- */
+/* ---------- SVG 丝路地图 ---------- */
 const nodeElements=new Map();
 const roadElements=[];
 function buildMap(){
@@ -890,9 +908,9 @@ function updateRouteMessage(){
   if(!remaining.length&&path.length<level.nodes.length){
     setMessage("此路不通，可撤销或重开，不扣分","warning");
   }else if(path.length===1){
-    setMessage("从金色起点出发，连接相邻城市");
+    setMessage("从金色起点出发，连接相邻驿站");
   }else{
-    setMessage(`已抵达${level.nodes[current].name}，继续连接相邻城市`);
+    setMessage(`已抵达${level.nodes[current].name}，继续连接相邻驿站`);
   }
 }
 function attemptNode(id,source="tap"){
@@ -908,7 +926,7 @@ function attemptNode(id,source="tap"){
     return false;
   }
   if(!adjacency[current].has(id)){
-    if(source==="tap")setMessage("两城没有直达商路，请连接相邻城市","warning");
+    if(source==="tap")setMessage("两城没有直达丝路，请连接相邻驿站","warning");
     return false;
   }
   path.push(id);steps++;hinted=null;
@@ -1104,7 +1122,7 @@ function showLevels(){
     cells+=`<button class="${cls}" data-level="${i}" ${locked?"disabled":""} aria-label="第${i}关${locked?"，未解锁":s?"，"+s+"星":""}"><span>${pad(i)}</span>${locked?icon("lock"):starRow(s,true)}</button>`;
   }
   openModal("levels",
-    panelHeader("选择商路")+
+    panelHeader("选择丝路")+
     `<div class="level-meta"><span>已解锁 ${save.unlocked} / 100</span><span>已获星级 ${save.stars.reduce((a,b)=>a+b,0)} / 300</span></div>
     <div class="level-grid" id="levelGrid">${cells}</div>`,"选择关卡");
   const grid=$("levelGrid");
@@ -1124,19 +1142,19 @@ function showTerritory(){
   const p=territoryProgress();
   const cityCells=CITY_NAMES.map((name,i)=>{
     const color=i<p.lit?"#f1cb83":i===p.lit?"#bba67c":"#667f99";
-    return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;color:${color};font-size:12px;padding:9px 0;border:1px solid ${i<p.lit?"#d3ae603d":"#7896ae18"};border-radius:8px;background:#0d1b2b88">${icon("city")}<span>${name}</span></div>`;
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;color:${color};font-size:12px;padding:9px 0;border:1px solid ${i<p.lit?"#d3ae603d":"#7896ae18"};border-radius:8px;background:#0d1b2b88">${icon("city")}<span>${name}</span><small style="font-size:10px;opacity:.75">${i<p.lit?CITY_GOODS[i]:"特产未解锁"}</small></div>`;
   }).join("");
-  openModal("territory",panelHeader("商业版图")+
+  openModal("territory",panelHeader("丝路版图")+
     `<div class="panel-content">
       <div class="progress-box" style="margin-top:1px">
-        <div class="progress-info"><span>已点亮 ${p.lit} / 16 城</span><strong>${p.percent}%</strong></div>
+        <div class="progress-info"><span>已抵达 ${p.lit} / 16 站</span><strong>${p.percent}%</strong></div>
         <div class="progress-track"><i style="width:${p.percent}%"></i></div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">${cityCells}</div>
-      <p>每首次通关一关或完成一次新的每日挑战，获得 1 点版图进度。每 16 点点亮一城。</p>
-      <div class="panel-sub">${p.lit===16?"全部城市已点亮":`下一城 · ${CITY_NAMES[p.lit]}　${p.partial} / 16`}</div>
-      <button class="action gold" id="territoryBack">继续经商</button>
-    </div>`,"商业版图进度");
+      <p>每首次通关一关或完成一次新的每日挑战，获得 1 点版图进度。每 16 点抵达下一站，并解锁当地特产。</p>
+      <div class="panel-sub">${p.lit===16?"丝路全线贯通":`下一站 · ${CITY_NAMES[p.lit]}　${p.partial} / 16`}</div>
+      <button class="action gold" id="territoryBack">继续西行</button>
+    </div>`,"丝路版图进度");
   $("territoryBack").onclick=closeModal;
 }
 
@@ -1223,17 +1241,17 @@ function completeLevel(){
     progress:after,newCity:after.lit>before.lit?CITY_NAMES[after.lit-1]:null
   };
   updateDailyButton();updateHUD();
-  setMessage("全部城市已连通，商路开拓成功","success");
+  setMessage("全部城市已连通，丝路开拓成功","success");
   winSound();startParticles();
   winTimer=setTimeout(showResult,570);
 }
 function showResult(){
   if(!result)return;
   const r=result,p=r.progress;
-  const title=r.daily?"挑战成功":r.number===100?"百关通达":"商路贯通";
+  const title=r.daily?"挑战成功":r.number===100?"百关通达":"丝路贯通";
   const subtitle=r.daily?`${r.date} · 每日挑战`:`第 ${pad(r.number)} 关 · ${level.nodes.length} 城连通`;
-  const progressMessage=r.newCity?`新城市点亮：${r.newCity}`:
-    p.lit===16?"十六城全部点亮":
+  const progressMessage=r.newCity?`抵达${r.newCity} · 解锁特产：${CITY_GOODS[CITY_NAMES.indexOf(r.newCity)]}`:
+    p.lit===16?"十六站全线贯通":
     `${r.firstClear?"版图进度 +1 · ":""}${CITY_NAMES[p.lit]} ${p.partial}/16`;
   openModal("result",
     `<div class="panel-content" style="padding-top:22px">
@@ -1242,11 +1260,11 @@ function showResult(){
       ${starRow(r.stars)}
       <div class="result-stats">
         <div><b>${formatTime(r.time)}</b><span>通关用时</span></div>
-        <div><b>${r.steps}</b><span>行商步数</span></div>
+        <div><b>${r.steps}</b><span>驼队步数</span></div>
         <div><b>${r.undos}</b><span>撤销次数</span></div>
       </div>
       <div class="progress-box">
-        <div class="progress-info"><span>版图点亮 · ${p.lit}/16 城</span><strong>${p.percent}%</strong></div>
+        <div class="progress-info"><span>版图点亮 · ${p.lit}/16 站</span><strong>${p.percent}%</strong></div>
         <div class="progress-track"><i style="width:${p.percent}%"></i></div>
         <div class="progress-caption">${progressMessage}</div>
       </div>
@@ -1271,7 +1289,7 @@ function showResult(){
 async function shareResult(){
   if(!result)return;
   const r=result;
-  const text=`《商路纵横》${r.daily?r.date+" 每日挑战":`第${r.number}关`}，我用${formatTime(r.time)}连通${level.nodes.length}城，获得${r.stars}星！行商${r.steps}步，撤销${r.undos}次，版图点亮${r.progress.percent}%。一笔连通商路，点亮16城！`;
+  const text=`《丝路纵横》${r.daily?r.date+" 每日挑战":`第${r.number}关`}，我用${formatTime(r.time)}连通${level.nodes.length}城，获得${r.stars}星！行路${r.steps}步，撤销${r.undos}次，版图点亮${r.progress.percent}%。一笔连通丝路，点亮16站！`;
   let copied=false;
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1368,7 +1386,7 @@ $("hint").onclick=requestHint;
 $("restart").onclick=()=>{
   if(finished||modalType)return;
   startLevel(levelNumber,dailyMode,dailyDate||localDate());
-  toast("商路已重开");
+  toast("丝路已重开");
 };
 $("levels").onclick=()=>{if(!finished&&!modalType)showLevels();};
 $("territory").onclick=()=>{if(!finished&&!modalType)showTerritory();};
