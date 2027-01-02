@@ -56,7 +56,7 @@ background:repeating-linear-gradient(90deg,#FFF8EA 0 7px,var(--color) 7px 14px)}
 .for-sale .sign{color:#fff;background:#DB4E47;transform:rotate(-4deg);font-size:14px;letter-spacing:3px}
 .shutter{height:31px;margin:0 8px;border:2px solid #626C76;border-bottom:0;background:repeating-linear-gradient(#89949F 0 4px,#65707B 4px 6px)}
 .store-name{font-size:11px;font-weight:800;color:#465361;margin-bottom:3px;text-shadow:0 1px #fff}
-.shop-info{height:23px;white-space:nowrap;font-size:11px;display:flex;align-items:center;justify-content:center;color:#176D3D;font-size:12px;font-weight:800}
+.shop-info{height:23px;white-space:nowrap;font-size:10.5px;letter-spacing:-.5px;font-size:11px;display:flex;align-items:center;justify-content:center;color:#176D3D;font-size:12px;font-weight:800}
 .shop-info.price{color:#B96A06}
 .action{display:block;width:100%;min-height:32px;padding:5px 1px;border-radius:9px;background:linear-gradient(180deg,#3ED598,#22B573);
 color:#fff;font-weight:800;font-size:clamp(10px,2.8vw,13px);box-shadow:0 3px #178A55}
@@ -166,6 +166,119 @@ body{color:#F4F8FF;background:
 @keyframes dustFloat{from{transform:translateY(20px);opacity:0}15%{opacity:.85}85%{opacity:.6}to{transform:translateY(-110vh);opacity:0}}
 @keyframes sparkPop{0%{opacity:1;transform:translate(-50%,-50%) scale(.4) rotate(0)}100%{opacity:0;transform:translate(-50%,-160%) scale(1.5) rotate(90deg)}}
 @keyframes affordPulse{0%,100%{box-shadow:inset -8px 0 rgba(0,0,0,.45),0 0 0 rgba(232,199,131,0)}50%{box-shadow:inset -8px 0 rgba(0,0,0,.45),0 0 26px rgba(232,199,131,.95)}}
+
+/* ===== v11 world map + reward levels (black gold) ===== */
+#map{padding-left:56px;padding-right:56px}
+#sideLeft{position:fixed;z-index:60;left:max(4px,calc(50% - 236px));top:122px}
+#sideRight{position:fixed;z-index:60;right:max(4px,calc(50% - 236px));top:122px;display:flex;flex-direction:column;gap:7px}
+.side-btn{width:50px;min-height:52px;border-radius:14px;color:#FFE8AC;font-weight:900;font-size:10px;line-height:1.25;
+ background:linear-gradient(160deg,rgba(35,35,41,.96),rgba(10,10,16,.96));border:1.5px solid #D6A442;
+ box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,160,.35);padding:5px 2px;position:relative}
+.side-btn .ic{display:block;font-size:21px;line-height:1.15}
+.side-btn .dot{position:absolute;top:-4px;right:-4px;background:#D93636;color:#fff;border-radius:99px;
+ font-size:9px;padding:1px 5px;border:1px solid #FFE8AC}
+#mapBtn{width:52px;min-height:64px;border-width:2px}
+#mapBtn .prog{color:#FFC329;font-size:9px}
+.v11-overlay{position:fixed;inset:0;z-index:210;display:flex;justify-content:center;align-items:stretch;
+ background:rgba(3,5,13,.88);padding:0}
+.v11-overlay[hidden]{display:none}
+.v11-sheet{width:min(100%,480px);max-height:100dvh;overflow-y:auto;color:#F4F8FF;position:relative;
+ background:radial-gradient(500px 260px at 80% 0,rgba(45,93,176,.4),transparent),
+ radial-gradient(500px 300px at 50% 90%,rgba(217,157,72,.18),transparent),
+ linear-gradient(180deg,#05070F,#0A1226 55%,#07090F);padding:14px 14px 22px}
+.v11-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.v11-back{width:42px;height:42px;border-radius:12px;font-size:20px;color:#FFE8AC;flex:none;
+ background:linear-gradient(160deg,#232329,#0A0A10);border:1.5px solid #D6A442}
+.v11-title{flex:1;text-align:center;font-size:23px;font-weight:900;letter-spacing:3px;
+ background:linear-gradient(180deg,#FFF4CE,#DCB36C,#B5843C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v11-sub{text-align:center;color:#C9CFDB;font-size:12px;font-weight:700;margin-bottom:10px}
+.v11-sub b{color:#FFC329}
+/* world map nodes */
+#worldPath{position:relative;padding:8px 0 4px}
+#worldPath::before{content:"";position:absolute;left:50%;top:16px;bottom:16px;width:4px;margin-left:-2px;border-radius:4px;
+ background:repeating-linear-gradient(180deg,#D6A442 0 10px,rgba(214,164,66,.25) 10px 20px);
+ box-shadow:0 0 12px rgba(214,164,66,.55)}
+.node-row{display:flex;margin:9px 0;position:relative}
+.node-row.r{justify-content:flex-end}
+.node{width:62%;display:flex;align-items:center;gap:9px;text-align:left;padding:9px 11px;border-radius:16px;color:#F4F8FF;
+ background:linear-gradient(160deg,rgba(35,35,41,.97),rgba(10,10,16,.97));border:1.5px solid rgba(214,164,66,.65);
+ box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,230,160,.25)}
+.node .nic{font-size:29px;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+ border-radius:12px;background:radial-gradient(circle at 50% 30%,rgba(255,230,160,.35),rgba(0,0,0,.35));border:1px solid rgba(214,164,66,.6)}
+.node .nm{font-weight:900;font-size:15px;color:#FFE8AC}
+.node .nd{font-size:11px;color:#A4A9B6;font-weight:700;margin-top:2px;line-height:1.45}
+.node.done{border-color:#FFE8AC}
+.node.current{border-color:#FFC329;box-shadow:0 0 22px rgba(255,195,41,.5)}
+.node.locked{filter:saturate(.35) brightness(.75)}
+.node.sel{outline:2px solid #FFC329;outline-offset:2px}
+#nodeDetail{position:sticky;bottom:0;margin-top:12px;padding:12px;border-radius:16px;
+ background:linear-gradient(160deg,rgba(35,35,41,.98),rgba(10,10,16,.98));border:1.5px solid #D6A442;
+ box-shadow:0 -8px 24px rgba(0,0,0,.55)}
+#nodeDetail .dt{font-weight:900;color:#FFE8AC;font-size:16px}
+#nodeDetail .dd{font-size:12px;color:#C9CFDB;font-weight:700;margin:4px 0 10px;line-height:1.6}
+.gold-btn{width:100%;padding:13px;border-radius:13px;font-size:16px;font-weight:900;color:#2C1A08;
+ background:linear-gradient(165deg,#FFF0C1,#D8AD61 40%,#FFE7A8 55%,#B17C32);
+ border:1px solid #FFE8AC;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #674218}
+.gold-btn:disabled{filter:saturate(.3) brightness(.7)}
+/* reward panel */
+#rewardGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rw-btn{border-radius:16px;padding:12px 4px 10px;color:#FFE8AC;font-weight:900;font-size:13px;position:relative;
+ background:linear-gradient(160deg,rgba(35,35,41,.97),rgba(10,10,16,.97));border:1.5px solid rgba(214,164,66,.7);
+ box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,230,160,.3)}
+.rw-btn .ic{display:block;font-size:32px;line-height:1.25}
+.rw-btn .meta{display:block;font-size:9.5px;color:#A4A9B6;font-weight:700;margin-top:4px;line-height:1.5}
+.rw-btn.wide{grid-column:1/-1;background:linear-gradient(135deg,#320818,#681634 55%,#290813);border-color:#D5AD65}
+.rw-btn .new{position:absolute;top:-5px;right:-3px;background:#D93636;color:#fff;font-size:9px;
+ padding:1px 6px;border-radius:99px;border:1px solid #FFE8AC;transform:rotate(6deg)}
+/* mini game */
+#miniHud{display:flex;gap:8px;margin-bottom:10px}
+#miniHud .mh{flex:1;text-align:center;padding:7px 2px;border-radius:13px;
+ background:rgba(16,16,22,.92);border:1px solid rgba(214,164,66,.55)}
+#miniHud .mv{font-size:19px;font-weight:900;color:#FFC329;font-variant-numeric:tabular-nums}
+#miniHud .ml{font-size:10px;color:#A4A9B6;font-weight:800;letter-spacing:2px}
+#miniDesc{text-align:center;font-weight:800;color:#EDE4CF;font-size:14px;margin:2px 0 10px;line-height:1.6}
+#arena{position:relative;height:380px;border-radius:18px;overflow:hidden;
+ background:radial-gradient(400px 220px at 50% 0,rgba(45,93,176,.45),transparent),linear-gradient(180deg,#0A1226,#05070F);
+ border:1.5px solid rgba(214,164,66,.6);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.pop-item{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;font-size:34px;
+ display:flex;align-items:center;justify-content:center;color:#FFE8AC;
+ background:radial-gradient(circle at 50% 32%,rgba(255,230,160,.5),rgba(20,20,28,.92) 70%);
+ border:2px solid #D6A442;box-shadow:0 0 18px rgba(255,195,41,.45);animation:popIn .18s ease-out}
+@keyframes popIn{from{transform:scale(.4)}to{transform:scale(1)}}
+.fall-item{position:absolute;top:-56px;width:54px;height:54px;margin-left:-27px;border-radius:50%;font-size:32px;
+ display:flex;align-items:center;justify-content:center;color:#FFE8AC;
+ background:radial-gradient(circle at 50% 32%,rgba(255,230,160,.55),rgba(20,20,28,.9) 72%);
+ border:2px solid #FFC329;box-shadow:0 0 16px rgba(255,195,41,.55);animation:fallDown linear forwards}
+@keyframes fallDown{to{transform:translateY(470px) rotate(24deg)}}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:26px 22px}
+.grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:30px 16px}
+.cell-btn{height:88px;border-radius:16px;font-size:40px;color:#FFE8AC;
+ background:linear-gradient(160deg,rgba(35,35,41,.97),rgba(10,10,16,.97));border:1.5px solid rgba(214,164,66,.75);
+ box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.cell-btn small{display:block;font-size:12px;font-weight:900;color:#FFC329}
+.cell-btn.open{border-color:#FFC329;background:radial-gradient(circle at 50% 30%,rgba(255,195,41,.4),rgba(10,10,16,.95))}
+.cell-btn:disabled{opacity:.92}
+#wheelWrap{padding:34px 0 10px;text-align:center}
+#wheel{width:230px;height:230px;margin:auto;border-radius:50%;position:relative;border:8px solid #D6A442;
+ background:conic-gradient(#681634 0 45deg,#101014 45deg 90deg,#B5843C 90deg 135deg,#101014 135deg 180deg,
+ #681634 180deg 225deg,#101014 225deg 270deg,#B5843C 270deg 315deg,#101014 315deg 360deg);
+ box-shadow:0 0 34px rgba(255,195,41,.4),inset 0 0 40px rgba(0,0,0,.7);transition:transform 2.4s cubic-bezier(.12,.8,.16,1)}
+#wheel span{position:absolute;left:50%;top:50%;font-weight:900;color:#FFE8AC;font-size:17px;text-shadow:0 2px 4px #000}
+#wheelPtr{font-size:30px;color:#FFC329;text-shadow:0 0 12px rgba(255,195,41,.8)}
+.big-stage{padding:44px 20px;text-align:center}
+.big-btn{width:190px;height:190px;border-radius:50%;font-size:96px;color:#FFE8AC;
+ background:radial-gradient(circle at 50% 30%,rgba(255,230,160,.45),rgba(16,16,22,.96) 72%);
+ border:4px solid #D6A442;box-shadow:0 0 36px rgba(255,195,41,.45)}
+.stage-txt{margin-top:18px;font-weight:900;color:#EDE4CF;line-height:1.8;font-size:15px}
+.bid-row{display:flex;gap:10px;padding:0 18px}
+.bid-row button{flex:1;padding:14px 4px;border-radius:13px;font-weight:900;font-size:15px;color:#FFE8AC;
+ background:linear-gradient(160deg,#232329,#0A0A10);border:1.5px solid #D6A442}
+#miniFoot{margin-top:12px;display:flex;gap:10px}
+#miniFoot .gold-btn{flex:1}
+#miniSettle{text-align:center;padding:30px 10px}
+#miniSettle .amt{font-size:44px;font-weight:900;color:#FFC329;text-shadow:0 0 24px rgba(255,195,41,.6);margin:12px 0}
+@media(max-width:360px){#map{padding-left:50px;padding-right:50px}.side-btn{width:46px}}
+.shop-info{font-size:10px;letter-spacing:-.5px}.sign{font-size:10.5px}.action{font-size:11px}
 </style></head><body>
 <div id="game">
 <header class="hud">
@@ -192,6 +305,30 @@ body{color:#F4F8FF;background:
  <h1 id="resultTitle">经营结算</h1><div id="resultData"></div>
  <button class="mode-btn" id="restart">🔄 再来一局</button>
  <button class="mode-btn empire" id="backMenu">返回模式选择</button>
+</div></div>
+<div id="sideLeft"><button class="side-btn" id="mapBtn" aria-label="打开世界地图"><span class="ic">🗺️</span>世界地图<span class="prog" id="mapProg">1/8 街区</span><span class="dot" id="mapDot" hidden>新</span></button></div>
+<div id="sideRight"></div>
+<div class="v11-overlay" id="worldMap" hidden><div class="v11-sheet">
+ <div class="v11-head"><button class="v11-back" id="mapBack" aria-label="返回经营">‹</button><div class="v11-title">商业帝国</div><div style="width:42px"></div></div>
+ <div class="v11-sub">帝国版图 <b id="mapSubProg">1/8</b> · 点街区节点进入经营，未解锁看条件</div>
+ <div id="worldPath"></div>
+ <div id="nodeDetail"></div>
+</div></div>
+<div class="v11-overlay" id="rewardPanel" hidden><div class="v11-sheet">
+ <div class="v11-head"><button class="v11-back" id="rewardBack" aria-label="返回经营">‹</button><div class="v11-title">财富游乐场</div><div style="width:42px"></div></div>
+ <div class="v11-sub">10 个奖励关 · 免费进入 · <b>演示版免冷却</b>，标注为正式解锁/冷却</div>
+ <div id="rewardGrid"></div>
+</div></div>
+<div class="v11-overlay" id="miniGame" hidden><div class="v11-sheet">
+ <div class="v11-head"><button class="v11-back" id="miniBack" aria-label="退出奖励关">‹</button><div class="v11-title" id="miniTitle">奖励关</div><div style="width:42px"></div></div>
+ <div id="miniDesc"></div>
+ <div id="miniHud">
+  <div class="mh"><div class="mv" id="miniTime">10.0</div><div class="ml">剩余秒数</div></div>
+  <div class="mh"><div class="mv" id="miniScore">0</div><div class="ml">已赚金币</div></div>
+  <div class="mh"><div class="mv" id="miniCount">0</div><div class="ml">命中次数</div></div>
+ </div>
+ <div id="arena"></div>
+ <div id="miniFoot"><button class="gold-btn" id="miniFinish">💰 提前结算领奖</button></div>
 </div></div>
 <script>
 "use strict";
@@ -306,7 +443,7 @@ function renderShop(shop){var el=shop.element;el.dataset.state=shop.state;
   '<div class="sign">'+badge+shop.name+'</div><div class="awning"></div>'+
   '<div class="door-row"><div class="window"></div><div class="door"></div><div class="window"></div></div>'+
   "</div></button>"+
-  '<div class="shop-info">+'+shop.autoIncome+"/秒 点+"+(shop.level+2)+"</div>"+
+  '<div class="shop-info">+'+shop.autoIncome+"/秒·点"+(shop.level+2)+"</div>"+
   '<button class="action'+(shop.maxed?" max":"")+'" data-action="upgrade">'+
   (shop.maxed?"👑 满级地标":"↑ 升级 "+shop.upgradeCost)+"</button>"}
 $("map").addEventListener("click",function(e){if(!game||!game.running)return;audio();
@@ -469,4 +606,295 @@ if(location.search.indexOf("test")>-1){window.__testResult="RUNNING";
   if(el&&el===lastSynth.el&&Date.now()-lastSynth.t<500){e.preventDefault();e.stopPropagation()}
  },true);
 })();
+
+/* ===== v11 world map + 10 reward levels ===== */
+var WORLD=[
+ {name:"创业小镇",icon:"🏘️",mult:1,unlock:"初始开放",reward:"金币雨 · 限时爆单"},
+ {name:"美食大街",icon:"🍜",mult:2,unlock:"买下创业小镇全部店铺",reward:"翻倍转盘 · 宝箱街"},
+ {name:"繁华商业街",icon:"🛍️",mult:3,unlock:"买下美食大街全部店铺",reward:"黄金夜市"},
+ {name:"奢侈品大道",icon:"💎",mult:5,unlock:"买下繁华商业街全部店铺",reward:"皇家拍卖行"},
+ {name:"黄金海岸",icon:"🏖️",mult:8,unlock:"买下奢侈品大道全部店铺",reward:"钻石矿场"},
+ {name:"皇家金融城",icon:"🏦",mult:12,unlock:"买下黄金海岸全部店铺",reward:"金库大劫购"},
+ {name:"亿万富豪湾",icon:"🛥️",mult:18,unlock:"买下皇家金融城全部店铺",reward:"富豪派对"},
+ {name:"帝国中心城",icon:"👑",mult:30,unlock:"买下亿万富豪湾全部店铺",reward:"财神降临"}];
+var REWARDS=[
+ {id:"coinrain",name:"金币雨",icon:"🪙",unlock:"完成教学解锁",cool:"冷却3分钟",dur:10,desc:"金币从天而降，点中金币就赚钱！"},
+ {id:"burst",name:"限时爆单",icon:"🔥",unlock:"1-3关解锁",cool:"冷却5分钟",dur:10,desc:"订单爆了！狂点订单小票接单赚钱！"},
+ {id:"wheel",name:"翻倍转盘",icon:"🎡",unlock:"街区02解锁",cool:"冷却10分钟",dur:0,desc:"镶钻金转盘，最高转出 ×10 大奖！"},
+ {id:"chest",name:"宝箱街",icon:"🎁",unlock:"2-5关解锁",cool:"冷却15分钟",dur:15,desc:"九个宝箱选 3 个，开出多少拿多少！"},
+ {id:"night",name:"黄金夜市",icon:"🏮",unlock:"街区03解锁",cool:"冷却10分钟",dur:10,desc:"夜市开摊！点顾客快速成交赚钱！"},
+ {id:"auction",name:"皇家拍卖行",icon:"🔨",unlock:"街区04解锁",cool:"冷却20分钟",dur:0,desc:"3 件藏品竞拍，低价拍下赚差价！"},
+ {id:"mine",name:"钻石矿场",icon:"💎",unlock:"街区05解锁",cool:"冷却30分钟",dur:15,desc:"点矿石挖钻石，挖到大钻石发大财！"},
+ {id:"vault",name:"金库大劫购",icon:"🏦",unlock:"街区06解锁",cool:"冷却30分钟",dur:12,desc:"狂点金库大门，撬开三层金库！"},
+ {id:"party",name:"富豪派对",icon:"🥂",unlock:"街区07解锁",cool:"冷却45分钟",dur:10,desc:"接待 VIP 富豪，点他们收小费！"},
+ {id:"caishen",name:"财神降临",icon:"👑",unlock:"街区08解锁",cool:"冷却60分钟",dur:10,desc:"财神撒元宝！接住元宝填满聚宝盆！"}];
+var pausedForV11=false,selNode=0,mini=null;
+function rewardBase(){return 15+(game?game.ownedCount*5+getTotalIncome()*3:0)}
+function pauseMain(){if(!game||!game.running||pausedForV11)return;
+ advanceTime(performance.now());if(!game.running)return;
+ pausedForV11=true;cancelAnimationFrame(rafId)}
+function resumeMain(){if(!pausedForV11)return;pausedForV11=false;
+ if(game&&game.running){var now=performance.now();game.lastTime=now;
+  game.endTime=now+game.remaining*1000;rafId=requestAnimationFrame(gameLoop);updateHUD()}}
+function needGame(){if(game&&game.running)return true;
+ showToast("⚡ 先开始营业，再进地图/奖励关赚钱！");return false}
+function districtState(i){
+ if(!game)return i===0?"current":"locked";
+ if(i<game.unlockedDistricts-1)return"done";
+ if(i===game.unlockedDistricts-1)return"current";
+ if(i===game.unlockedDistricts&&i<game.mode.districtCount)return"next";
+ return"locked"}
+function renderWorld(){
+ var unlocked=game?game.unlockedDistricts:1;
+ $("mapProg").textContent=unlocked+"/8 街区";
+ $("mapSubProg").textContent=unlocked+"/8";
+ var path=$("worldPath");path.innerHTML="";
+ WORLD.forEach(function(w,i){
+  var st=districtState(i),row=document.createElement("div");
+  row.className="node-row"+(i%2?" r":"");
+  var tag=st==="done"?"✅ 已通关 👑":st==="current"?"📍 当前经营":st==="next"?"🔓 即将解锁 NEW":"🔒 未解锁";
+  row.innerHTML='<button class="node '+st+(i===selNode?" sel":"")+'" data-node="'+i+'">'+
+   '<span class="nic">'+w.icon+'</span><span><span class="nm">0'+(i+1)+" "+w.name+'</span>'+
+   '<span class="nd" style="display:block">'+tag+" · 收益 ×"+w.mult+"<br>奖励关："+w.reward+"</span></span></button>";
+  path.appendChild(row)});
+ renderNodeDetail()}
+function renderNodeDetail(){
+ var w=WORLD[selNode],st=districtState(selNode),d=$("nodeDetail");
+ var canEnter=st==="done"||st==="current";
+ var cond=canEnter?"已解锁，点下面直接进入该街区经营。":
+  (selNode<(game?game.mode.districtCount:3)?"解锁条件："+w.unlock+"（买下当前街全部店铺自动解锁新店群）":
+   "解锁条件："+w.unlock+"。本模式街区到此为止，帝国模式/后续版本开放。");
+ d.innerHTML='<div class="dt">'+w.icon+" 0"+(selNode+1)+" "+w.name+" · 收益 ×"+w.mult+"</div>"+
+  '<div class="dd">'+cond+"<br>🎁 支线奖励关："+w.reward+"</div>"+
+  '<button class="gold-btn" id="enterNode" '+(canEnter?"":"disabled")+">"+
+  (canEnter?"进入该街区经营":"🔒 "+w.unlock)+"</button>";
+ var b=$("enterNode");
+ if(b&&canEnter)b.addEventListener("click",function(){closeWorld();
+  var sec=$("district-"+selNode);
+  if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+  showToast("📍 已到达 "+w.name+"，点店铺赚钱！")})}
+function openWorld(){if(!needGame())return;audio();pauseMain();
+ selNode=Math.max(0,game.unlockedDistricts-1);renderWorld();$("worldMap").hidden=false}
+function closeWorld(){$("worldMap").hidden=true;resumeMain()}
+$("mapBtn").addEventListener("click",openWorld);
+$("mapBack").addEventListener("click",closeWorld);
+$("worldPath").addEventListener("click",function(e){
+ var n=e.target.closest("[data-node]");if(!n)return;
+ selNode=Number(n.dataset.node);sCoin(false);renderWorld()});
+/* right column: 4 resident + more */
+(function(){
+ var col=$("sideRight");
+ REWARDS.slice(0,4).forEach(function(r){
+  var b=document.createElement("button");b.className="side-btn";b.dataset.reward=r.id;
+  b.innerHTML='<span class="ic">'+r.icon+"</span>"+r.name.replace("限时","")+'<span class="dot">奖</span>';
+  b.addEventListener("click",function(){openReward(r.id)});col.appendChild(b)});
+ var more=document.createElement("button");more.className="side-btn";more.id="moreReward";
+ more.innerHTML='<span class="ic">💰</span>更多奖励<span class="dot">6</span>';
+ more.addEventListener("click",openRewardPanel);col.appendChild(more);
+ var grid=$("rewardGrid");
+ REWARDS.forEach(function(r,i){
+  var b=document.createElement("button");
+  b.className="rw-btn"+(i===9?" wide":"");b.dataset.reward=r.id;
+  b.innerHTML=(i<4?'<span class="new">可挑战</span>':"")+'<span class="ic">'+r.icon+"</span>"+r.name+
+   '<span class="meta">'+r.unlock+" · "+r.cool+"<br>演示版可直接玩</span>";
+  b.addEventListener("click",function(){$("rewardPanel").hidden=true;openReward(r.id)});
+  grid.appendChild(b)})})();
+function openRewardPanel(){if(!needGame())return;audio();pauseMain();$("rewardPanel").hidden=false}
+$("rewardBack").addEventListener("click",function(){$("rewardPanel").hidden=true;resumeMain()});
+/* mini game engine */
+function miniCleanup(){if(!mini)return;
+ clearInterval(mini.tick);clearInterval(mini.spawn);
+ mini.timeouts.forEach(clearTimeout);mini=null}
+function openReward(id){
+ if(!needGame())return;audio();pauseMain();
+ var def=null;REWARDS.forEach(function(r){if(r.id===id)def=r});if(!def)return;
+ miniCleanup();
+ mini={def:def,score:0,count:0,done:false,base:rewardBase(),
+  endAt:def.dur?Date.now()+def.dur*1000:0,timeouts:[],tick:0,spawn:0,extra:{}};
+ $("miniTitle").textContent=def.icon+" "+def.name;
+ $("miniDesc").textContent=def.desc;
+ $("miniFinish").textContent="💰 提前结算领奖";
+ $("arena").innerHTML="";$("miniGame").hidden=false;updateMiniHud();
+ SETUP[def.id]();
+ if(def.dur){mini.tick=setInterval(function(){
+   if(!mini||mini.done)return;
+   if(Date.now()>=mini.endAt)finishReward();else updateMiniHud()},100)}}
+function updateMiniHud(){if(!mini)return;
+ $("miniScore").textContent=Math.floor(mini.score);
+ $("miniCount").textContent=mini.count;
+ $("miniTime").textContent=mini.def.dur?
+  Math.max(0,(mini.endAt-Date.now())/1000).toFixed(1):"∞"}
+function gain(pts){if(!mini||mini.done)return;
+ mini.score+=pts;mini.count++;sCoin(pts>=mini.base);updateMiniHud()}
+function finishReward(){
+ if(!mini||mini.done)return;mini.done=true;
+ clearInterval(mini.tick);clearInterval(mini.spawn);
+ mini.timeouts.forEach(clearTimeout);
+ var amt=Math.max(5,Math.round(mini.score));
+ if(game)addMoney(amt);
+ sFanfare();
+ $("arena").innerHTML='<div id="miniSettle"><div style="font-size:54px">'+mini.def.icon+"</div>"+
+  '<div style="font-weight:900;font-size:19px;color:#FFE8AC">'+mini.def.name+" 结算</div>"+
+  '<div class="amt">+'+amt+" 🪙</div>"+
+  '<div style="color:#C9CFDB;font-weight:800">命中 '+mini.count+" 次 · 奖励已入账资金<br>"+
+  mini.def.unlock+" · "+mini.def.cool+"（演示版免冷却）</div></div>";
+ $("miniTime").textContent="0.0";
+ $("miniFinish").textContent="🏪 返回经营继续赚钱";
+ mini.settled=amt;updateHUD()}
+$("miniFinish").addEventListener("click",function(){
+ if(mini&&mini.done){$("miniGame").hidden=true;miniCleanup();resumeMain()}
+ else finishReward()});
+$("miniBack").addEventListener("click",function(){
+ if(mini&&!mini.done&&mini.score>0)finishReward();
+ else{$("miniGame").hidden=true;miniCleanup();resumeMain()}});
+function spawnPop(icon,pts,life){
+ var a=$("arena"),b=document.createElement("button");b.className="pop-item";b.textContent=icon;
+ b.style.left=(12+Math.random()*76)+"%";b.style.top=(12+Math.random()*76)+"%";
+ b.addEventListener("click",function(){gain(pts);b.remove()});
+ a.appendChild(b);
+ mini.timeouts.push(setTimeout(function(){b.remove()},life||1500))}
+function spawnFall(icon,pts){
+ var a=$("arena"),b=document.createElement("button");b.className="fall-item";b.textContent=icon;
+ b.style.left=(10+Math.random()*80)+"%";
+ b.style.animationDuration=(1.6+Math.random()*1.1)+"s";
+ b.addEventListener("click",function(){gain(pts);b.remove()});
+ a.appendChild(b);
+ mini.timeouts.push(setTimeout(function(){b.remove()},2900))}
+var SETUP={
+ coinrain:function(){var p=Math.max(2,Math.round(mini.base/5));
+  spawnFall("🪙",p);mini.spawn=setInterval(function(){spawnFall("🪙",p)},380)},
+ caishen:function(){var p=Math.max(3,Math.round(mini.base/3));
+  spawnFall("🧧",p);mini.spawn=setInterval(function(){
+   spawnFall(Math.random()<.3?"👑":"🧧",p)},450)},
+ burst:function(){var p=Math.max(2,Math.round(mini.base/4));
+  spawnPop("🧾",p);mini.spawn=setInterval(function(){spawnPop("🔥",p)},500)},
+ night:function(){var icons=["🧑","👩","👴","🧒","👱‍♀️"],p=Math.max(2,Math.round(mini.base/4));
+  spawnPop("🏮",p);mini.spawn=setInterval(function(){
+   spawnPop(icons[Math.floor(Math.random()*icons.length)],p)},520)},
+ party:function(){var icons=["🤵","👸","🎩","💃"],p=Math.max(3,Math.round(mini.base/3));
+  spawnPop("🥂",p);mini.spawn=setInterval(function(){
+   spawnPop(icons[Math.floor(Math.random()*icons.length)],p)},560)},
+ wheel:function(){
+  var mults=[2,5,3,10,2,5,3,8];
+  var labels=mults.map(function(m,i){
+   var ang=i*45+22.5,rad=ang*Math.PI/180;
+   return '<span style="transform:translate(-50%,-50%) translate('+
+    (Math.sin(rad)*82)+"px,"+(-Math.cos(rad)*82)+'px)">×'+m+"</span>"}).join("");
+  $("arena").innerHTML='<div id="wheelWrap"><div id="wheelPtr">▼</div>'+
+   '<div id="wheel">'+labels+'</div>'+
+   '<div class="stage-txt">点按钮转动，指针停在哪格拿几倍！</div>'+
+   '<button class="gold-btn" id="spinBtn" style="width:220px">🎡 转动转盘</button></div>';
+  var spun=false;
+  $("spinBtn").addEventListener("click",function(){
+   if(spun)return;spun=true;sBurst();
+   var idx=Math.floor(Math.random()*8);
+   var target=360*6+(360-(idx*45+22.5));
+   $("wheel").style.transform="rotate("+target+"deg)";
+   mini.timeouts.push(setTimeout(function(){
+    mini.score=mults[idx]*mini.base;mini.count=1;updateMiniHud();
+    finishReward()},2600))})},
+ chest:function(){
+  var picks=0,grid=document.createElement("div");grid.className="grid9";
+  for(var i=0;i<9;i++)(function(){
+   var b=document.createElement("button");b.className="cell-btn";b.textContent="🎁";
+   b.addEventListener("click",function(){
+    if(b.disabled||picks>=3)return;b.disabled=true;picks++;
+    var amt=Math.round(mini.base*(0.5+Math.random()));
+    b.classList.add("open");b.innerHTML="🪙<small>+"+amt+"</small>";gain(amt);
+    if(picks>=3)mini.timeouts.push(setTimeout(finishReward,700))});
+   grid.appendChild(b)})();
+  $("arena").appendChild(grid)},
+ mine:function(){
+  var left=12,grid=document.createElement("div");grid.className="grid12";
+  for(var i=0;i<12;i++)(function(){
+   var b=document.createElement("button");b.className="cell-btn";b.textContent="🪨";
+   b.style.height="72px";b.style.fontSize="32px";
+   b.addEventListener("click",function(){
+    if(b.disabled)return;b.disabled=true;left--;
+    var r=Math.random(),amt=r<.18?mini.base*2:r<.5?Math.round(mini.base/2):Math.round(mini.base/5);
+    b.classList.add("open");
+    b.innerHTML=(r<.18?"💎":r<.5?"✨":"🪙")+"<small>+"+amt+"</small>";gain(amt);
+    if(left<=0)mini.timeouts.push(setTimeout(finishReward,700))});
+   grid.appendChild(b)})();
+  $("arena").appendChild(grid)},
+ vault:function(){
+  var clicks=0,layer=1;
+  $("arena").innerHTML='<div class="big-stage"><button class="big-btn" id="vaultBtn">🏦</button>'+
+   '<div class="stage-txt" id="vaultTxt">第 1 层金库 · 再点 7 下撬开！</div></div>';
+  $("vaultBtn").addEventListener("click",function(){
+   clicks++;gain(Math.max(1,Math.round(mini.base/8)));
+   var need=layer*7;
+   if(clicks>=need){var bonus=mini.base*layer;mini.score+=bonus;sBuy();
+    if(layer>=3){$("vaultTxt").textContent="👑 三层金库全开！+"+bonus+" 金币";
+     mini.timeouts.push(setTimeout(finishReward,800));return}
+    layer++;clicks=0;
+    $("vaultTxt").textContent="💰 撬开一层 +"+bonus+"！第 "+layer+" 层金库 · 再点 "+(layer*7)+" 下！";
+    updateMiniHud()}
+   else $("vaultTxt").textContent="第 "+layer+" 层金库 · 再点 "+(need-clicks)+" 下撬开！"})},
+ auction:function(){
+  var items=[["💎 帝王绿翡翠",3],["🏺 乾隆官窑瓶",2.5],["⌚ 镶钻限量表",2]],round=0;
+  function showRound(){
+   if(round>=items.length){finishReward();return}
+   var it=items[round],value=Math.round(mini.base*it[1]),bid=Math.round(value*.45);
+   $("arena").innerHTML='<div class="big-stage" style="padding-top:26px">'+
+    '<div style="font-size:84px">'+it[0].split(" ")[0]+"</div>"+
+    '<div class="stage-txt">'+it[0]+"<br>估值约 🪙 "+value+" · 当前出价 🪙 "+bid+
+    "<br>第 "+(round+1)+" / 3 件，低价拍下赚差价！</div></div>"+
+    '<div class="bid-row"><button id="bidBtn">🔨 出价竞拍</button>'+
+    '<button id="passBtn">放弃这件</button></div>';
+   $("bidBtn").addEventListener("click",function(){
+    if(Math.random()<.72){var profit=Math.max(5,value-bid);gain(profit);
+     showToast("🔨 拍下啦！转手赚 +"+profit+" 金币")}
+    else{showToast("😅 被富豪抢走了，下一件！");sNo()}
+    round++;mini.timeouts.push(setTimeout(showRound,650))});
+   $("passBtn").addEventListener("click",function(){round++;showRound()})}
+  showRound()}
+};
+setInterval(function(){if(game)$("mapProg").textContent=game.unlockedDistricts+"/8 街区"},600);
+window.__v11={openWorld:openWorld,closeWorld:closeWorld,openReward:openReward,
+ openRewardPanel:openRewardPanel,finishReward:finishReward,
+ getMini:function(){return mini},REWARDS:REWARDS,WORLD:WORLD};
+/* v11 self-test appended to existing ?test */
+if(location.search.indexOf("test")>-1&&window.__testResult){
+ var vsteps=[],vassert=function(n,ok){vsteps.push(n+":"+(ok?"OK":"FAIL"))};
+ try{
+  startGame("normal");game.money=100;
+  openWorld();
+  vassert("worldNodes8",document.querySelectorAll("[data-node]").length===8&&!$("worldMap").hidden);
+  vassert("worldStates",!!document.querySelector(".node.current")&&!!document.querySelector(".node.locked"));
+  document.querySelector('[data-node="5"]').click();
+  vassert("lockedNodeCondition",$("nodeDetail").textContent.indexOf("解锁条件")>-1&&$("enterNode").disabled);
+  document.querySelector('[data-node="0"]').click();
+  vassert("currentNodeEnterable",!$("enterNode").disabled);
+  closeWorld();
+  vassert("mapPauseResume",!pausedForV11&&game.running);
+  openRewardPanel();
+  vassert("rewardPanel10",document.querySelectorAll("#rewardGrid .rw-btn").length===10);
+  vassert("sideResident4",document.querySelectorAll("#sideRight [data-reward]").length===4&&!!$("moreReward"));
+  $("rewardPanel").hidden=true;resumeMain();
+  REWARDS.forEach(function(r){
+   var before=game.money;
+   openReward(r.id);
+   var opened=!$("miniGame").hidden&&mini&&mini.def.id===r.id;
+   var item=document.querySelector("#arena .pop-item,#arena .fall-item,#arena .cell-btn,#vaultBtn,#bidBtn");
+   if(item)item.click();
+   if(r.id==="wheel"){$("spinBtn").click();
+    /* fast-forward settle for test */
+    mini.score=mini.base*5;mini.count=1;finishReward()}
+   else finishReward();
+   var settled=mini&&mini.done&&mini.settled>=5&&game.money>=before+5;
+   vassert("reward_"+r.id,opened&&settled);
+   $("miniFinish").click(); /* back to business, resumes */
+  });
+  vassert("afterRewardsRunning",game.running&&!pausedForV11&&$("miniGame").hidden);
+  vassert("zeroDecorStill",validateMap());
+ }catch(e){vsteps.push("v11exception:"+e.message)}
+ window.__testResult=window.__testResult+" | "+vsteps.join(" | ");
+ document.title=window.__testResult}
+if(location.search.indexOf("shotmap")>-1){startGame("empire");game.money=900;
+ game.shops.slice().forEach(function(s){if(game.shops.length<8&&s.price<=85)s.buy()});
+ openWorld()}
+else if(location.search.indexOf("shotreward")>-1){startGame("normal");openRewardPanel()}
+else if(location.search.indexOf("shotmini")>-1){startGame("normal");openReward("coinrain")}
+
 </script></body></html>
