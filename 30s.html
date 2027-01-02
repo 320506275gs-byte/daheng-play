@@ -220,6 +220,22 @@ body{color:#F4F8FF;background:
  background:linear-gradient(165deg,#FFF0C1,#D8AD61 40%,#FFE7A8 55%,#B17C32);
  border:1px solid #FFE8AC;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #674218}
 .gold-btn:disabled{filter:saturate(.3) brightness(.7)}
+
+/* v12 fictional continent map */
+#conquestBar{height:10px;border-radius:99px;background:#232329;border:1px solid rgba(214,164,66,.6);overflow:hidden;margin:0 2px 10px}
+#conquestFill{height:100%;width:0;background:linear-gradient(90deg,#B17C32,#FFD76A,#FFF3BE);transition:width .6s}
+#worldPath{padding:0}
+#continent{width:100%;height:auto;display:block;border-radius:18px;border:1.5px solid rgba(214,164,66,.55);
+ background:radial-gradient(420px 300px at 70% 20%,rgba(45,93,176,.25),transparent),linear-gradient(180deg,#05070F,#0A0E1A)}
+.city{cursor:pointer}
+.city text{font-weight:900;paint-order:stroke;stroke:#05070F;stroke-width:5px}
+.city .cname{font-size:27px}
+.city .ccoord{font-size:17px;font-weight:700}
+.city.conquered .cname{fill:#FFD76A}.city.current .cname{fill:#FFF3BE}
+.city.locked .cname{fill:#8A8F9C}.city .ccoord{fill:#A4A9B6}
+.city.sel .halo{stroke:#FFC329;stroke-width:4}
+@keyframes beaconPulse{0%{opacity:.9;r:26}100%{opacity:0;r:64}}
+.beacon-ring{animation:beaconPulse 1.8s ease-out infinite}
 /* reward panel */
 #rewardGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rw-btn{border-radius:16px;padding:12px 4px 10px;color:#FFE8AC;font-weight:900;font-size:13px;position:relative;
@@ -306,11 +322,11 @@ body{color:#F4F8FF;background:
  <button class="mode-btn" id="restart">🔄 再来一局</button>
  <button class="mode-btn empire" id="backMenu">返回模式选择</button>
 </div></div>
-<div id="sideLeft"><button class="side-btn" id="mapBtn" aria-label="打开世界地图"><span class="ic">🗺️</span>世界地图<span class="prog" id="mapProg">1/8 街区</span><span class="dot" id="mapDot" hidden>新</span></button></div>
+<div id="sideLeft"><button class="side-btn" id="mapBtn" aria-label="打开世界地图"><span class="ic">🗺️</span>世界地图<span class="prog" id="mapProg">0/16 城</span><span class="dot" id="mapDot" hidden>新</span></button></div>
 <div id="sideRight"></div>
 <div class="v11-overlay" id="worldMap" hidden><div class="v11-sheet">
- <div class="v11-head"><button class="v11-back" id="mapBack" aria-label="返回经营">‹</button><div class="v11-title">商业帝国</div><div style="width:42px"></div></div>
- <div class="v11-sub">帝国版图 <b id="mapSubProg">1/8</b> · 点街区节点进入经营，未解锁看条件</div>
+ <div class="v11-head"><button class="v11-back" id="mapBack" aria-label="返回经营">‹</button><div class="v11-title">纵 · 横 · 天 · 下</div><div style="width:42px"></div></div>
+ <div class="v11-sub">以一城起家，筑万亿商业帝国<br>版图点亮 <b id="mapSubProg">0%</b> · 已征服 <b id="mapCities">0/16 城</b> · 商路所至，皆是你的财富疆域</div><div id="conquestBar"><div id="conquestFill"></div></div>
  <div id="worldPath"></div>
  <div id="nodeDetail"></div>
 </div></div>
@@ -638,43 +654,101 @@ function resumeMain(){if(!pausedForV11)return;pausedForV11=false;
   game.endTime=now+game.remaining*1000;rafId=requestAnimationFrame(gameLoop);updateHUD()}}
 function needGame(){if(game&&game.running)return true;
  showToast("⚡ 先开始营业，再进地图/奖励关赚钱！");return false}
-function districtState(i){
- if(!game)return i===0?"current":"locked";
- if(i<game.unlockedDistricts-1)return"done";
- if(i===game.unlockedDistricts-1)return"current";
- if(i===game.unlockedDistricts&&i<game.mode.districtCount)return"next";
- return"locked"}
+
+/* v12 fictional continent: invented land, coords, compass */
+var CITIES=[
+ {id:"jinling",name:"金陵城",title:"帝国起点",lat:32.0,lng:110.0,dx:-58,dy:-26,line:"以一城起家，天下商机尽入囊中。"},
+ {id:"beichen",name:"北辰都",title:"帝都核心",lat:44.0,lng:118.0,dx:-70,dy:-24,line:"立足帝都，执掌天下商局。"},
+ {id:"donghai",name:"东海港",title:"东方魔都",lat:33.0,lng:126.0,dx:58,dy:-14,line:"海港之畔，财富永不眠。"},
+ {id:"nanyue",name:"南越城",title:"千年商都",lat:20.0,lng:108.0,dx:-66,dy:6,line:"汇聚四海财富。"},
+ {id:"chuangfu",name:"创富湾",title:"创富之城",lat:18.0,lng:118.0,dx:62,dy:26,line:"从零到亿，创造商业奇迹。"},
+ {id:"tianfu",name:"天府原",title:"天府之国",lat:29.0,lng:94.0,dx:-66,dy:-16,line:"沃土之上，遍地黄金。"},
+ {id:"shancheng",name:"山城关",title:"雄关要塞",lat:26.0,lng:100.0,dx:-30,dy:44,line:"翻山越岭，开辟财富新局。"},
+ {id:"jiuzhou",name:"九州驿",title:"九省通衢",lat:35.0,lng:104.0,dx:-64,dy:-22,line:"商路通达天下。"},
+ {id:"silu",name:"丝路城",title:"千年商道",lat:39.0,lng:88.0,dx:-62,dy:-22,line:"重启商道，续写千年传奇。"},
+ {id:"xihu",name:"西湖镇",title:"财富天堂",lat:27.0,lng:122.0,dx:56,dy:34,line:"湖畔孕育财富传奇。"},
+ {id:"jiangling",name:"江陵府",title:"六朝繁华",lat:37.0,lng:114.0,dx:-16,dy:-40,line:"繁华尽在掌握。"},
+ {id:"beigang",name:"北港城",title:"北方商港",lat:42.0,lng:124.0,dx:64,dy:16,line:"汇聚八方财源。"},
+ {id:"xingcheng",name:"星城",title:"烟火星城",lat:24.0,lng:112.0,dx:-56,dy:14,line:"生意红遍长街。"},
+ {id:"zhongyuan",name:"中原枢",title:"中原枢纽",lat:38.0,lng:108.0,dx:-62,dy:-18,line:"得中原者，得天下商机。"},
+ {id:"huanghai",name:"黄海湾",title:"黄海明珠",lat:36.5,lng:124.5,dx:62,dy:4,line:"面朝大海，财富扬帆。"},
+ {id:"haishang",name:"海上花园",title:"黄金贸易港",lat:21.0,lng:122.0,dx:70,dy:-10,line:"开启黄金贸易。"}];
+var ORDER=[0,13,12,7,6,10,5,9,1,2,3,14,11,15,4,8];
+var ROUTES=[[0,13],[0,12],[0,7],[0,10],[13,1],[13,8],[13,14],[1,11],[1,8],[11,14],[8,5],[8,6],[5,6],[14,10],[14,2],[10,2],[10,9],[2,9],[12,3],[12,15],[9,15],[15,4],[3,4],[7,6]];
+function proj(lat,lng){return[36+(lng-73)*16,20+(54-lat)*20]}
+CITIES.forEach(function(c){var xy=proj(c.lat,c.lng);c.x=xy[0];c.y=xy[1]});
+function conqueredCount(){return Math.min(15,Math.floor((game?game.ownedCount:0)/2))}
+function cityState(orderIdx){var n=conqueredCount();
+ return orderIdx<n?"conquered":orderIdx===n?"current":"locked"}
+function continentPath(){
+ /* invented continent outline in lng/lat, projected */
+ var pts=[[84,38],[85,44],[90,48],[97,50],[104,48],[110,51],[117,49],[123,47],[128,43],[126,38],[129,33],[125,28],[126,22],[121,17],[115,19],[109,16],[103,19],[97,17],[93,21],[89,25],[86,30],[83,34]];
+ return pts.map(function(p,i){var xy=proj(p[1],p[0]);return(i?"L":"M")+xy[0].toFixed(0)+" "+xy[1].toFixed(0)}).join(" ")+" Z"}
 function renderWorld(){
- var unlocked=game?game.unlockedDistricts:1;
- $("mapProg").textContent=unlocked+"/8 街区";
- $("mapSubProg").textContent=unlocked+"/8";
- var path=$("worldPath");path.innerHTML="";
- WORLD.forEach(function(w,i){
-  var st=districtState(i),row=document.createElement("div");
-  row.className="node-row"+(i%2?" r":"");
-  var tag=st==="done"?"✅ 已通关 👑":st==="current"?"📍 当前经营":st==="next"?"🔓 即将解锁 NEW":"🔒 未解锁";
-  row.innerHTML='<button class="node '+st+(i===selNode?" sel":"")+'" data-node="'+i+'">'+
-   '<span class="nic">'+w.icon+'</span><span><span class="nm">0'+(i+1)+" "+w.name+'</span>'+
-   '<span class="nd" style="display:block">'+tag+" · 收益 ×"+w.mult+"<br>奖励关："+w.reward+"</span></span></button>";
-  path.appendChild(row)});
+ var n=conqueredCount(),pct=Math.round(n/16*100);
+ $("mapProg").textContent=n+"/16 城";
+ $("mapSubProg").textContent=pct+"%";
+ $("mapCities").textContent=n+"/16 城";
+ $("conquestFill").style.width=pct+"%";
+ var g="";
+ for(var lng=80;lng<=130;lng+=10){var x=proj(30,lng)[0];
+  g+='<line x1="'+x+'" y1="30" x2="'+x+'" y2="760" stroke="rgba(214,164,66,.13)" stroke-dasharray="4 8"/>'+
+     '<text x="'+x+'" y="790" fill="#8A8F9C" font-size="20" text-anchor="middle">'+lng+'°E</text>'}
+ for(var lat=20;lat<=50;lat+=10){var y=proj(lat,100)[1];
+  g+='<line x1="40" y1="'+y+'" x2="1000" y2="'+y+'" stroke="rgba(214,164,66,.13)" stroke-dasharray="4 8"/>'+
+     '<text x="46" y="'+(y-8)+'" fill="#8A8F9C" font-size="20">'+lat+'°N</text>'}
+ var routes=ROUTES.map(function(r){
+  var a=CITIES[r[0]],b=CITIES[r[1]];
+  var oa=ORDER.indexOf(r[0]),ob=ORDER.indexOf(r[1]);
+  var lit=oa<n&&ob<n,open=Math.min(oa,ob)<=n;
+  var mx=(a.x+b.x)/2,my=(a.y+b.y)/2-18;
+  return '<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" fill="none" stroke="'+
+   (lit?"#E8BC55":open?"rgba(214,164,66,.55)":"#373942")+'" stroke-width="'+(lit?5:3)+'" '+
+   (lit?'':'stroke-dasharray="10 9"')+' stroke-linecap="round"/>'}).join("");
+ var cities=ORDER.map(function(ci,oi){
+  var c=CITIES[ci],st=cityState(oi);
+  var core=st==="conquered"?"#FFC94A":st==="current"?"#FFF0A0":"#555862";
+  var extra="";
+  if(st==="conquered")extra='<circle cx="'+c.x+'" cy="'+c.y+'" r="34" fill="rgba(255,201,74,.16)"/>';
+  if(st==="current")extra='<circle class="beacon-ring" cx="'+c.x+'" cy="'+c.y+'" r="26" fill="none" stroke="#FFD76A" stroke-width="4"/>'+
+   '<path d="M'+(c.x-13)+' '+c.y+' L'+c.x+' '+(c.y-118)+' L'+(c.x+13)+' '+c.y+' Z" fill="rgba(255,240,160,.35)"/>'+
+   '<text x="'+c.x+'" y="'+(c.y-128)+'" font-size="38" text-anchor="middle">♛</text>';
+  if(st==="locked")extra='<text x="'+(c.x+24)+'" y="'+(c.y+30)+'" font-size="24">🔒</text>';
+  return '<g class="city '+st+(oi===selNode?" sel":"")+'" data-node="'+oi+'" data-city="'+c.id+'">'+extra+
+   '<circle class="halo" cx="'+c.x+'" cy="'+c.y+'" r="24" fill="rgba(5,7,15,.55)" stroke="'+core+'" stroke-width="3"/>'+
+   '<circle cx="'+c.x+'" cy="'+c.y+'" r="11" fill="'+core+'"/>'+
+   '<text class="cname" x="'+(c.x+c.dx)+'" y="'+(c.y+c.dy)+'" text-anchor="middle">'+c.name+'</text>'+
+   '<text class="ccoord" x="'+(c.x+c.dx)+'" y="'+(c.y+c.dy+26)+'" text-anchor="middle">'+c.lat.toFixed(1)+'°N '+c.lng.toFixed(1)+'°E</text></g>'}).join("");
+ var compass='<g transform="translate(952,112)"><circle r="52" fill="rgba(5,7,15,.6)" stroke="#D6A442" stroke-width="2.5"/>'+
+  '<path d="M0 -46 L11 0 L0 46 L-11 0 Z" fill="#FFD76A"/><path d="M-46 0 L0 -11 L46 0 L0 11 Z" fill="#8A6A2F"/>'+
+  '<text y="-60" fill="#FFD76A" font-size="26" font-weight="900" text-anchor="middle">北</text>'+
+  '<text y="82" fill="#A4A9B6" font-size="20" text-anchor="middle">南</text>'+
+  '<text x="66" y="7" fill="#A4A9B6" font-size="20">东</text>'+
+  '<text x="-88" y="7" fill="#A4A9B6" font-size="20">西</text></g>';
+ $("worldPath").innerHTML='<svg id="continent" viewBox="0 0 1080 820" role="img" aria-label="虚构大陆商业版图">'+
+  '<defs><linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232733"/><stop offset="1" stop-color="#12151D"/></linearGradient></defs>'+g+
+  '<path d="'+continentPath()+'" fill="url(#land)" stroke="#D4AF37" stroke-width="4" stroke-linejoin="round"/>'+
+  '<ellipse cx="'+proj(18.6,110.5)[0]+'" cy="'+proj(18.6,110.5)[1]+'" rx="34" ry="22" fill="url(#land)" stroke="#D4AF37" stroke-width="3"/>'+
+  '<path d="M'+proj(24.8,121.8)[0]+' '+proj(24.8,121.8)[1]+' l16 44 l-30 10 l-8 -42 Z" fill="url(#land)" stroke="#D4AF37" stroke-width="3"/>'+
+  routes+cities+compass+
+  '<text x="540" y="66" fill="rgba(255,215,106,.5)" font-size="30" font-weight="900" letter-spacing="14" text-anchor="middle">纵 横 天 下</text></svg>';
  renderNodeDetail()}
 function renderNodeDetail(){
- var w=WORLD[selNode],st=districtState(selNode),d=$("nodeDetail");
- var canEnter=st==="done"||st==="current";
- var cond=canEnter?"已解锁，点下面直接进入该街区经营。":
-  (selNode<(game?game.mode.districtCount:3)?"解锁条件："+w.unlock+"（买下当前街全部店铺自动解锁新店群）":
-   "解锁条件："+w.unlock+"。本模式街区到此为止，帝国模式/后续版本开放。");
- d.innerHTML='<div class="dt">'+w.icon+" 0"+(selNode+1)+" "+w.name+" · 收益 ×"+w.mult+"</div>"+
-  '<div class="dd">'+cond+"<br>🎁 支线奖励关："+w.reward+"</div>"+
+ var ci=ORDER[selNode],c=CITIES[ci],st=cityState(selNode),d=$("nodeDetail");
+ var canEnter=st!=="locked";
+ var tag=st==="conquered"?"✅ 已征服 · 版图点亮":st==="current"?"◎ 当前经营 · 光柱所在":"🔒 未解锁";
+ var cond=canEnter?c.line:"解锁条件：征服上一座城市（每收购 2 家店铺点亮一城），商路贯通后进军"+c.name+"。";
+ d.innerHTML='<div class="dt">'+c.name+' · '+c.title+'</div>'+
+  '<div class="dd">'+tag+'<br>📍 '+c.lat.toFixed(2)+'°N · '+c.lng.toFixed(2)+'°E<br>'+cond+'</div>'+
   '<button class="gold-btn" id="enterNode" '+(canEnter?"":"disabled")+">"+
-  (canEnter?"进入该街区经营":"🔒 "+w.unlock)+"</button>";
+  (canEnter?"进入经营 · 纵横天下":"🔒 尚未解锁")+"</button>";
  var b=$("enterNode");
  if(b&&canEnter)b.addEventListener("click",function(){closeWorld();
-  var sec=$("district-"+selNode);
+  var sec=$("district-"+Math.min(selNode,game.unlockedDistricts-1));
   if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
-  showToast("📍 已到达 "+w.name+"，点店铺赚钱！")})}
+  showToast("📍 已抵达 "+c.name+"，点店铺赚钱，点亮版图！")})}
 function openWorld(){if(!needGame())return;audio();pauseMain();
- selNode=Math.max(0,game.unlockedDistricts-1);renderWorld();$("worldMap").hidden=false}
+ selNode=conqueredCount();renderWorld();$("worldMap").hidden=false}
 function closeWorld(){$("worldMap").hidden=true;resumeMain()}
 $("mapBtn").addEventListener("click",openWorld);
 $("mapBack").addEventListener("click",closeWorld);
@@ -850,21 +924,21 @@ var SETUP={
    $("passBtn").addEventListener("click",function(){round++;showRound()})}
   showRound()}
 };
-setInterval(function(){if(game)$("mapProg").textContent=game.unlockedDistricts+"/8 街区"},600);
+setInterval(function(){if(game)$("mapProg").textContent=conqueredCount()+"/16 城"},600);
 window.__v11={openWorld:openWorld,closeWorld:closeWorld,openReward:openReward,
  openRewardPanel:openRewardPanel,finishReward:finishReward,
- getMini:function(){return mini},REWARDS:REWARDS,WORLD:WORLD};
+ getMini:function(){return mini},REWARDS:REWARDS,WORLD:WORLD,CITIES:CITIES,conqueredCount:conqueredCount};
 /* v11 self-test appended to existing ?test */
 if(location.search.indexOf("test")>-1&&window.__testResult){
  var vsteps=[],vassert=function(n,ok){vsteps.push(n+":"+(ok?"OK":"FAIL"))};
  try{
   startGame("normal");game.money=100;
   openWorld();
-  vassert("worldNodes8",document.querySelectorAll("[data-node]").length===8&&!$("worldMap").hidden);
-  vassert("worldStates",!!document.querySelector(".node.current")&&!!document.querySelector(".node.locked"));
-  document.querySelector('[data-node="5"]').click();
+  vassert("continentCities16",document.querySelectorAll("[data-node]").length===16&&!$("worldMap").hidden&&!!$("continent"));
+  vassert("cityStates",!!document.querySelector(".city.current")&&!!document.querySelector(".city.locked"));
+  document.querySelector('[data-node="5"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
   vassert("lockedNodeCondition",$("nodeDetail").textContent.indexOf("解锁条件")>-1&&$("enterNode").disabled);
-  document.querySelector('[data-node="0"]').click();
+  document.querySelector('[data-node="0"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
   vassert("currentNodeEnterable",!$("enterNode").disabled);
   closeWorld();
   vassert("mapPauseResume",!pausedForV11&&game.running);
@@ -891,9 +965,7 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
  }catch(e){vsteps.push("v11exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+vsteps.join(" | ");
  document.title=window.__testResult}
-if(location.search.indexOf("shotmap")>-1){startGame("empire");game.money=900;
- game.shops.slice().forEach(function(s){if(game.shops.length<8&&s.price<=85)s.buy()});
- openWorld()}
+if(location.search.indexOf("shotmap")>-1){startGame("empire");game.money=9999;game.ownedCount=10;openWorld()}
 else if(location.search.indexOf("shotreward")>-1){startGame("normal");openRewardPanel()}
 else if(location.search.indexOf("shotmini")>-1){startGame("normal");openReward("coinrain")}
 
