@@ -578,7 +578,7 @@ body{color:#F4F8FF;background:
 @keyframes goldFlashGo{0%{opacity:0}38%{opacity:.92}100%{opacity:0}}
 #sideRight{top:252px}#sideLeft{top:252px}
 .street{height:calc(100dvh - 148px)}
-.street canvas.v17gl{touch-action:none;cursor:grab}
+.street{touch-action:none;overscroll-behavior:none}.street canvas.v17gl{touch-action:none;cursor:grab}.street canvas.v17gl:active{cursor:grabbing}.city-chip .chip-btn{touch-action:none}
 .pop-item.cur-fall{background-size:cover;background-position:center;border-radius:50%;border:2px solid rgba(255,232,172,.9);box-shadow:0 0 16px rgba(255,195,41,.8);color:transparent}
 </style></head><body>
 <div id="game">
@@ -967,6 +967,7 @@ if(location.search.indexOf("test")>-1){window.__testResult="RUNNING";
   if(!start)return;var t=e.changedTouches[0];
   var dx=t.clientX-start.x,dy=t.clientY-start.y,dt=Date.now()-start.time;start=null;
   if(dx*dx+dy*dy>121||dt>700)return;
+  if(window.__suppressTapUntil&&Date.now()<window.__suppressTapUntil)return;
   var el=e.target&&e.target.closest?e.target.closest("button,[data-action],.shop"):null;
   if(!el)return;
   e.preventDefault();
@@ -1604,7 +1605,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
    点建筑走射线检测，点按钮走原 DOM 逻辑，两者不冲突。WebGL 不可用时保留 v16 SVG。 */
 (function(){
 var THREE=window.__THREE_EMBEDDED__||null;
-var V17={ok:false,version:"v22",camZ:6,camTargetZ:6,camY:72,camTargetY:72,camX:0,camTargetX:0,fly:null,scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
+var V17={ok:false,version:"v23",camZ:6,camTargetZ:6,camY:72,camTargetY:72,camX:0,camTargetX:0,fly:null,scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
  cityStats:{intersections:12,crossRoads:8,blocks:5,landPlots:20,components:["商铺","餐饮","商场","写字楼","酒店","工厂","仓库","总部"]},
  buildingCount:function(){var n=0;V17.scenes.forEach(function(r){if(r)n+=r.hits.length});return n},
  landmarkCount:function(){var n=0;if(typeof game!=="undefined"&&game)game.shops.forEach(function(s){if(s._3d&&s._3d.landmark&&s._3d.landmark.children.length>2)n++});return n}};
@@ -2451,35 +2452,102 @@ function initStreet(section){
  canvas.setAttribute("aria-label","真3D街道：点店铺买店或赚钱");
  street.insertBefore(canvas,street.firstChild);
  var badge=document.createElement("div");badge.className="v17badge";
- badge.textContent="等距商业城市 · v22 精细建模";street.appendChild(badge);
+ badge.textContent="等距商业城市 · v23 滑动修复";street.appendChild(badge);
  var rec={section:section,street:street,canvas:canvas,ctx:canvas.getContext("2d"),
   scene:new THREE.Scene(),districtIndex:di,hits:[],
   camera:new THREE.PerspectiveCamera(36,390/690,.1,520)};
  rec.camera.position.set(30,38,21);rec.camera.lookAt(0,0,-13);
  buildStreetScene(rec);
  street.classList.add("v17-3d");
- var downPos=null,dragging=false,lastX=0,lastY=0,pointers={},pinchD=0;
- canvas.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-  downPos={x:e.clientX,y:e.clientY};dragging=true;lastX=e.clientX;lastY=e.clientY;V17.fly=null;
-  var ps=Object.values(pointers);if(ps.length===2)pinchD=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)});
- canvas.addEventListener("pointermove",function(e){if(!dragging)return;
-  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-  var ps=Object.values(pointers);
-  if(ps.length===2){var nd=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
-   if(pinchD>0)V17.camTargetY=Math.max(24,Math.min(86,V17.camTargetY*pinchD/Math.max(20,nd)));
-   pinchD=nd;return}
-  var dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
-  V17.camTargetX=Math.max(-16,Math.min(16,V17.camTargetX-dx*.05));
-  V17.camTargetZ=Math.max(-112,Math.min(10,V17.camTargetZ+dy*.06))});
- ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-  canvas.addEventListener(ev,function(e){delete pointers[e.pointerId];
-   if(!Object.keys(pointers).length)dragging=false})});
- canvas.addEventListener("wheel",function(e){e.preventDefault();
-  if(e.shiftKey)V17.camTargetZ=Math.max(-112,Math.min(10,V17.camTargetZ-e.deltaY*.02));
-  else V17.camTargetY=Math.max(24,Math.min(86,V17.camTargetY+e.deltaY*.03))},{passive:false});
- canvas.addEventListener("click",function(e){
-  if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>16)return;
-  (V17.pick||pick)(rec,e.clientX,e.clientY)});
+ /* v23 滑动重做: pointer capture + 相机轴1:1跟手 + 惯性 + 阈值防误点 + 双指锚点 */
+ var pointers=new Map(),downPos=null,lastX=0,lastY=0,lastT=0,moved=0,pinchD=0,pinchMid=null,
+     velX=0,velZ=0,inertiaId=0,suppressClickUntil=0,pinchUsed=false,captured=false;
+ var BOUND={x:20,zMin:-108,zMax:12,yMin:24,yMax:86};
+ function clampCam(){V17.camTargetX=Math.max(-BOUND.x,Math.min(BOUND.x,V17.camTargetX));
+  V17.camTargetZ=Math.max(BOUND.zMin,Math.min(BOUND.zMax,V17.camTargetZ));
+  V17.camTargetY=Math.max(BOUND.yMin,Math.min(BOUND.yMax,V17.camTargetY))}
+ function snapCam(){clampCam();V17.camX=V17.camTargetX;V17.camZ=V17.camTargetZ;V17.camY=V17.camTargetY}
+ function worldPerPixel(){var h=Math.max(200,street.clientHeight||580);
+  return 2*(V17.camTargetY*1.45)*Math.tan(18*Math.PI/180)/h}
+ /* 相机偏移(.52,.66,.54): 屏幕右轴=(.72,-.694), 屏幕上地面轴=(-.694,-.72), 俯角sin=.66 */
+ function panBy(dx,dy){var w=worldPerPixel(),ox=V17.camTargetX,oz=V17.camTargetZ;
+  V17.camTargetX+=-(.72*dx+(-.694)*(dy/.66))*w;
+  V17.camTargetZ+=-((-.694)*dx+(-.72)*(dy/.66))*w;
+  clampCam();snapCam();
+  return{x:V17.camTargetX-ox,z:V17.camTargetZ-oz}}
+ function stopInertia(){if(inertiaId)cancelAnimationFrame(inertiaId);inertiaId=0;velX=velZ=0}
+ function startInertia(){stopInertia();var px=velX,pz=velZ;velX=velZ=0;
+  if(Math.hypot(px,pz)<2.2)return;
+  var prev=performance.now();
+  var step=function(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+   V17.camTargetX+=px*dt;V17.camTargetZ+=pz*dt;
+   var bx=V17.camTargetX,bz=V17.camTargetZ;snapCam();
+   if(V17.camTargetX!==bx)px=0;if(V17.camTargetZ!==bz)pz=0;
+   var decay=Math.exp(-dt*3.1);px*=decay;pz*=decay;
+   if(Math.hypot(px,pz)>.6&&!pointers.size)inertiaId=requestAnimationFrame(step);
+   else inertiaId=0};
+  inertiaId=requestAnimationFrame(step)}
+ function tryCapture(id){try{street.setPointerCapture(id);captured=true}catch(err){}}
+ street.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  stopInertia();V17.fly=null;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1){downPos={x:e.clientX,y:e.clientY};moved=0;pinchUsed=false;
+   lastX=e.clientX;lastY=e.clientY;lastT=performance.now();velX=velZ=0;captured=false;
+   if(!e.target.closest||!e.target.closest("button"))tryCapture(e.pointerId)}
+  else if(pointers.size===2){var ps=[...pointers.values()];
+   pinchD=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
+   pinchMid={x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2};
+   pinchUsed=true;moved=Math.max(moved,99);velX=velZ=0;tryCapture(e.pointerId)}
+ },{passive:true});
+ street.addEventListener("pointermove",function(e){
+  if(!pointers.has(e.pointerId))return;
+  var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  var lastEv=evs[evs.length-1]||e;
+  pointers.set(e.pointerId,{x:lastEv.clientX,y:lastEv.clientY});
+  if(pointers.size===2){e.preventDefault();
+   var ps=[...pointers.values()];
+   var nd=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
+   var mid={x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2};
+   if(pinchMid)panBy(mid.x-pinchMid.x,mid.y-pinchMid.y);
+   if(pinchD>0&&nd>20){V17.camTargetY*=pinchD/nd;snapCam()}
+   pinchD=nd;pinchMid=mid;lastT=performance.now();return}
+  if(pointers.size!==1)return;
+  var dx=lastEv.clientX-lastX,dy=lastEv.clientY-lastY;
+  if(!dx&&!dy)return;
+  e.preventDefault();
+  if(!captured&&downPos&&Math.hypot(lastEv.clientX-downPos.x,lastEv.clientY-downPos.y)>8)
+   tryCapture(e.pointerId);
+  var now=performance.now(),dt=Math.max(8,now-lastT)/1000;
+  var d=panBy(dx,dy);
+  velX=velX*.65+(d.x/dt)*.35;velZ=velZ*.65+(d.z/dt)*.35;
+  var sp=Math.hypot(velX,velZ);if(sp>90){velX*=90/sp;velZ*=90/sp}
+  moved+=Math.hypot(dx,dy);lastX=lastEv.clientX;lastY=lastEv.clientY;lastT=now;
+ },{passive:false});
+ function endPointer(e,cancelled){
+  if(!pointers.has(e.pointerId))return;
+  pointers.delete(e.pointerId);
+  if(pointers.size===1){var p=[...pointers.values()][0];
+   lastX=p.x;lastY=p.y;lastT=performance.now();pinchD=0;pinchMid=null;velX=velZ=0;return}
+  if(pointers.size>0)return;
+  pinchD=0;pinchMid=null;captured=false;
+  if(moved>8||pinchUsed){suppressClickUntil=Date.now()+450;
+   window.__suppressTapUntil=suppressClickUntil}
+  if(!cancelled&&!pinchUsed&&moved>8&&performance.now()-lastT<90)startInertia();
+  else velX=velZ=0;
+  downPos=null;moved=0;pinchUsed=false}
+ ["pointerup","pointercancel"].forEach(function(ev){
+  street.addEventListener(ev,function(e){endPointer(e,ev==="pointercancel")})});
+ street.addEventListener("click",function(e){
+  if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();return}
+  if(e.target!==canvas)return;
+  (V17.pick||pick)(rec,e.clientX,e.clientY)},true);
+ canvas.addEventListener("wheel",function(e){e.preventDefault();stopInertia();V17.fly=null;
+  if(e.shiftKey){V17.camTargetZ-=e.deltaY*.02}
+  else V17.camTargetY+=e.deltaY*.03;
+  snapCam()},{passive:false});
+ V17.dragInfo=function(){return{pointers:pointers.size,moved:moved,
+  suppress:Date.now()<suppressClickUntil,vel:Math.hypot(velX,velZ)}};
  V17.scenes[di]=rec;
  return rec;
 }
@@ -3411,6 +3479,35 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
   assert17("v22MilkTeaInterior",(function(){var m=game.shops.filter(function(x){return x.name==="奶茶店"})[0];
    return m&&m._3d.detail.userData.interior.children.length>=15&&m._3d.detail.userData.outdoor.children.length>=8})());
   assert17("v22IndustryDistinct",new Set(game.shops.map(function(x){return x._3d.detail.name})).size===game.shops.length);
+  /* v23 滑动: 模拟触摸拖动跟手/方向/防误点/双指不跳 */
+  (function(){var cv=V17.scenes[0].canvas,st=V17.scenes[0].street;
+   var r=st.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+   function pe(type,id,x,y){cv.dispatchEvent(new PointerEvent(type,
+    {pointerId:id,pointerType:"touch",clientX:x,clientY:y,bubbles:true,cancelable:true}))}
+   function resetCam(){V17.camX=V17.camTargetX=0;V17.camZ=V17.camTargetZ=6;V17.camY=V17.camTargetY=72}
+   resetCam();var wpp=2*(72*1.45)*Math.tan(18*Math.PI/180)/Math.max(200,st.clientHeight);
+   pe("pointerdown",11,cx,cy);pe("pointermove",11,cx+50,cy);pe("pointermove",11,cx+100,cy);
+   var dxOk=V17.camTargetX<-60*wpp&&V17.camTargetZ>6+50*wpp&&
+     Math.abs(Math.hypot(V17.camTargetX,V17.camTargetZ-6)-100*wpp)<100*wpp*.25;
+   assert17("v23DragFollowX",dxOk);
+   var cc0=game.clickCount;pe("pointerup",11,cx+100,cy);
+   cv.dispatchEvent(new MouseEvent("click",{clientX:cx+100,clientY:cy,bubbles:true}));
+   assert17("v23DragNoMisclick",game.clickCount===cc0);
+   resetCam();V17.camZ=V17.camTargetZ=-20;
+   pe("pointerdown",12,cx,cy);pe("pointermove",12,cx,cy+100);pe("pointerup",12,cx,cy+100);
+   assert17("v23DragFollowY",V17.camTargetX>80*wpp&&V17.camTargetZ>-20+90*wpp);
+   resetCam();pe("pointerdown",13,cx-40,cy);pe("pointerdown",14,cx+40,cy);
+   pe("pointermove",13,cx-80,cy);pe("pointermove",14,cx+80,cy);
+   var zoomOk=V17.camTargetY<55;
+   pe("pointerup",14,cx+80,cy);
+   var bx=V17.camTargetX,bz=V17.camTargetZ;
+   pe("pointermove",13,cx-70,cy); /* 抬一指后剩余指小移10px不应跳 */
+   var noJump=Math.abs(V17.camTargetX-bx)<4&&Math.abs(V17.camTargetZ-bz)<4;
+   pe("pointerup",13,cx-70,cy);
+   assert17("v23PinchZoomNoJump",zoomOk&&noJump);
+   assert17("v23TouchAction",getComputedStyle(st).touchAction==="none"&&
+     getComputedStyle(cv).touchAction==="none");
+   resetCam()})();
  }catch(e){steps17.push("v17exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+steps17.join(" | ");
  document.title=window.__testResult;
