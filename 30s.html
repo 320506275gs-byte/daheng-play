@@ -460,6 +460,48 @@ body{color:#F4F8FF;background:
 .street .shop.pos0{top:52px}.street .shop.pos1{top:198px}
 .street .shop.pos2{top:344px}.street .shop.pos3{top:486px}
 .street-arch{top:8px;bottom:auto}
+
+/* ===== v16 isometric luxury street (reference-driven) ===== */
+#map{padding-left:50px;padding-right:50px}
+.street{height:566px;border-radius:22px;background:linear-gradient(180deg,#08122E 0,#0D1B42 110px,#10182B 240px,#0A0E18 100%)}
+.street .shop{width:130px;z-index:6}
+.street .shop.pos0{left:-8px;top:44px;transform:scale(.80);transform-origin:top left;z-index:4}
+.street .shop.pos1{right:-8px;top:148px;transform:scale(.90);transform-origin:top right;z-index:5}
+.street .shop.pos2{left:-10px;top:262px;transform:scale(1.0);transform-origin:top left;z-index:6}
+.street .shop.pos3{right:-10px;top:392px;transform:scale(1.10);transform-origin:top right;z-index:7}
+.street .shop-main{background:none;border:0;padding:0;box-shadow:none;overflow:visible}
+.street .shop::after{content:"";position:absolute;left:6%;right:6%;top:118px;height:20px;border-radius:50%;
+ background:radial-gradient(ellipse at center,rgba(0,0,0,.75),transparent 70%);z-index:-1}
+.street .building{height:112px;border:1.5px solid rgba(232,199,131,.75);border-radius:12px 12px 6px 6px;
+ box-shadow:0 14px 22px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,240,190,.18),0 0 18px rgba(255,195,41,.14)}
+.street .building.level-2{height:122px}.street .building.level-3{height:132px;border-color:#FFD98A;
+ box-shadow:0 16px 26px rgba(0,0,0,.7),0 0 26px rgba(255,195,41,.38)}
+.street .building .sign{margin:auto 6px 6px;background:linear-gradient(160deg,rgba(20,16,8,.94),rgba(8,8,14,.94));
+ border:1px solid #D6A442;color:#FFE8AC;border-radius:8px;padding:3px 4px;letter-spacing:1px}
+.street .store-name{background:linear-gradient(160deg,rgba(20,16,8,.92),rgba(8,8,14,.92));border:1px solid rgba(214,164,66,.7);
+ color:#FFE8AC;border-radius:8px;padding:2px 6px;display:inline-block;margin-bottom:3px}
+.street .shop-info{display:inline-block;background:rgba(6,10,20,.85);border:1px solid rgba(232,199,131,.45);
+ border-radius:99px;padding:1px 9px;margin-top:5px;color:#FFE8AC}
+.street .action{margin-top:4px;border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.street-arch{top:10px;font-size:12px;padding:5px 18px}
+.street svg .car{animation:carDrive 7s linear infinite}
+.street svg .car2{animation:carDrive2 9s linear infinite}
+.street svg .ped{animation:pedWalk 5s ease-in-out infinite alternate}
+.street svg .ped2{animation:pedWalk2 6.5s ease-in-out infinite alternate}
+@keyframes carDrive{from{transform:translateY(-70px)}to{transform:translateY(560px)}}
+@keyframes carDrive2{from{transform:translateY(560px)}to{transform:translateY(-80px)}}
+@keyframes pedWalk{from{transform:translate(0,0)}to{transform:translate(10px,46px)}}
+@keyframes pedWalk2{from{transform:translate(0,0)}to{transform:translate(-12px,-52px)}}
+@media(max-width:360px){#map{padding-left:44px;padding-right:44px}.street .shop{width:118px}}
+
+.street .shop.pos3{top:384px}
+.street .building::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;z-index:2;
+ background:repeating-linear-gradient(90deg,#10182E 0 14px,#D6A442 14px 28px);opacity:.92;
+ border-bottom:2px solid rgba(255,232,172,.8);box-shadow:0 5px 10px rgba(0,0,0,.45)}
+.street .building::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,transparent 52%,rgba(5,8,18,.55) 100%)}
+.street .bld-art{filter:saturate(1.12) contrast(1.05)}
+.building.for-sale .bld-art{filter:grayscale(.9) brightness(.62)}
 </style></head><body>
 <div id="game">
 <header class="hud">
@@ -595,25 +637,44 @@ function startGame(modeKey){cancelAnimationFrame(rafId);audio();
  showToast("👆 点一栋待售房子，开第一家店！");
  rafId=requestAnimationFrame(gameLoop)}
 
-function streetSVG(idx){var sky="",seed=idx*7+3;
- for(var i=0;i<14;i++){seed=(seed*37+11)%97;var bw=14+seed%22,bh=34+(seed*3)%66,bx=i*21-4;
-  sky+='<rect x="'+bx+'" y="'+(96-bh)+'" width="'+bw+'" height="'+bh+'" fill="#0D1836" stroke="rgba(120,160,230,.25)"/>';
-  for(var w=0;w<6;w++){seed=(seed*37+11)%97;if(seed%3)sky+='<rect x="'+(bx+3+seed%(bw-7))+'" y="'+(100-bh+seed%(bh-10))+'" width="3" height="4" fill="#FFD98A" opacity=".85"/>'}}
- var lamps="";[70,150,230,315,395].forEach(function(y,i){var x=i%2?196:90;
-  lamps+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="rgba(255,201,110,.20)"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#FFE2A0"/><rect x="'+(x-1)+'" y="'+y+'" width="2" height="15" fill="#2A2F3D"/>'});
- var trees="";[[38,150],[248,96],[30,300],[252,352],[70,420]].forEach(function(t){
-  trees+='<circle cx="'+t[0]+'" cy="'+t[1]+'" r="11" fill="#123524"/><circle cx="'+(t[0]-6)+'" cy="'+(t[1]+5)+'" r="8" fill="#17452E"/><circle cx="'+(t[0]+4)+'" cy="'+(t[1]-4)+'" r="3" fill="#E8C783" opacity=".7"/>'});
- var cross="";[176,332].forEach(function(y){for(var i=0;i<5;i++)cross+='<rect x="'+(116+i*12)+'" y="'+y+'" width="7" height="16" fill="rgba(255,244,214,.55)" transform="rotate(4 143 '+y+')"/>'});
- return '<svg class="bg" viewBox="0 0 286 452" preserveAspectRatio="none" aria-hidden="true">'+
- '<rect width="286" height="100" fill="rgba(10,20,52,.65)"/>'+sky+
- '<rect y="96" width="286" height="356" fill="#11151F"/>'+
- '<path d="M143 452 C120 380 178 330 152 262 C128 200 168 150 143 92 L196 92 C214 150 182 205 204 262 C224 322 176 386 196 452 Z" fill="#252832"/>'+
- '<path d="M143 452 C120 380 178 330 152 262 C128 200 168 150 143 92" fill="none" stroke="#B78C46" stroke-width="3"/>'+
- '<path d="M196 452 C176 386 224 322 204 262 C182 205 214 150 196 92" fill="none" stroke="#B78C46" stroke-width="3"/>'+
- '<path d="M170 452 C150 384 200 330 178 262 C158 202 190 152 170 94" fill="none" stroke="#FFE8AC" stroke-width="2.4" stroke-dasharray="14 12" opacity=".9"/>'+
- '<path d="M128 452 C108 382 162 330 138 262 C116 202 154 152 130 96 L143 92 C168 150 128 200 152 262 C178 330 120 380 143 452 Z" fill="#1B2030"/>'+
- '<path d="M196 452 C176 386 224 322 204 262 C182 205 214 150 196 92 L210 92 C228 152 196 206 218 262 C238 324 190 388 210 452 Z" fill="#1B2030"/>'+cross+lamps+trees+
- '<ellipse cx="170" cy="440" rx="90" ry="10" fill="rgba(255,201,110,.14)"/></svg>'}
+function streetSVG(idx){var sky="",seed=idx*13+5;
+ for(var i=0;i<16;i++){seed=(seed*37+11)%997;var bw=16+seed%24,bh=42+(seed*3)%86,bx=i*19-6;
+  sky+='<rect x="'+bx+'" y="'+(118-bh)+'" width="'+bw+'" height="'+bh+'" rx="2" fill="#0C1738" stroke="rgba(140,175,240,.30)"/>';
+  for(var w=0;w<9;w++){seed=(seed*41+7)%997;if(seed%3)sky+='<rect x="'+(bx+3+seed%(bw-7))+'" y="'+(122-bh+seed%(bh-12))+'" width="3" height="4.5" fill="#FFD98A" opacity="'+(.45+seed%50/100)+'"/>'}}
+ var lamps="";[[86,150],[202,205],[80,300],[208,360],[74,455],[214,505]].forEach(function(L){
+  lamps+='<circle cx="'+L[0]+'" cy="'+L[1]+'" r="24" fill="rgba(255,201,110,.17)"/><rect x="'+(L[0]-1.2)+'" y="'+L[1]+'" width="2.4" height="22" fill="#39415A"/><circle cx="'+L[0]+'" cy="'+(L[1]-3)+'" r="4" fill="#FFE9B0"/><circle cx="'+L[0]+'" cy="'+(L[1]-3)+'" r="1.8" fill="#FFF7DC"/>'});
+ var trees="";[[30,190],[256,150],[24,360],[262,300],[36,505],[250,470]].forEach(function(t){
+  trees+='<rect x="'+(t[0]-1.5)+'" y="'+t[1]+'" width="3" height="13" fill="#2A2018"/><circle cx="'+t[0]+'" cy="'+(t[1]-8)+'" r="13" fill="#123524"/><circle cx="'+(t[0]-8)+'" cy="'+(t[1]-2)+'" r="9" fill="#17452E"/><circle cx="'+(t[0]+7)+'" cy="'+(t[1]-14)+'" r="8" fill="#1B5234"/><circle cx="'+(t[0]-3)+'" cy="'+(t[1]-13)+'" r="2.4" fill="#FFD98A" opacity=".8"/>'});
+ var cross="";[238,420].forEach(function(y,k){for(var i=0;i<6;i++)cross+='<rect x="'+(102+i*15)+'" y="'+y+'" width="9" height="20" rx="2" fill="rgba(255,244,214,.5)" transform="skewX(-6)"/>'});
+ function car(x,y,c,cls,flip){return '<g class="'+cls+'"><g transform="translate('+x+' '+y+')'+(flip?' scale(1,-1)':'')+'">'+
+  '<ellipse cx="0" cy="26" rx="17" ry="5" fill="rgba(0,0,0,.55)"/>'+
+  '<rect x="-14" y="-24" width="28" height="50" rx="9" fill="'+c+'" stroke="rgba(255,232,172,.65)"/>'+
+  '<rect x="-10" y="-14" width="20" height="15" rx="4" fill="#BFE3F5" opacity=".9"/>'+
+  '<rect x="-10" y="7" width="20" height="11" rx="4" fill="#7FB6CF" opacity=".85"/>'+
+  '<circle cx="-9" cy="-24" r="3" fill="#FFF3C4"/><circle cx="9" cy="-24" r="3" fill="#FFF3C4"/>'+
+  '<rect x="-16" y="-16" width="4" height="10" rx="2" fill="#141824"/><rect x="12" y="-16" width="4" height="10" rx="2" fill="#141824"/>'+
+  '<rect x="-16" y="10" width="4" height="10" rx="2" fill="#141824"/><rect x="12" y="10" width="4" height="10" rx="2" fill="#141824"/></g></g>'}
+ function ped(x,y,c,cls){return '<g class="'+cls+'"><g transform="translate('+x+' '+y+')">'+
+  '<ellipse cx="0" cy="13" rx="6" ry="2.2" fill="rgba(0,0,0,.5)"/>'+
+  '<rect x="-3.4" y="-2" width="6.8" height="13" rx="3" fill="'+c+'"/><circle cx="0" cy="-7" r="4.2" fill="#F2C79B"/>'+
+  '<rect x="-3.4" y="9" width="2.8" height="7" fill="#232838"/><rect x=".8" y="9" width="2.8" height="7" fill="#232838"/></g></g>'}
+ return '<svg class="bg" viewBox="0 0 286 566" preserveAspectRatio="none" aria-hidden="true">'+
+ '<defs><linearGradient id="rd'+idx+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3040"/><stop offset="1" stop-color="#171B28"/></linearGradient>'+
+ '<linearGradient id="sw'+idx+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232A3E"/><stop offset="1" stop-color="#141926"/></linearGradient></defs>'+
+ '<rect width="286" height="122" fill="rgba(8,16,44,.72)"/>'+sky+
+ '<rect y="116" width="286" height="450" fill="#0E1320"/>'+
+ '<path d="M0 566 L86 116 L200 116 L286 566 Z" fill="url(#sw'+idx+')"/>'+
+ '<path d="M58 566 C84 440 96 330 104 238 C110 180 116 146 122 116 L166 116 C172 150 178 196 184 252 C192 348 204 452 230 566 Z" fill="url(#rd'+idx+')"/>'+
+ '<path d="M58 566 C84 440 96 330 104 238 C110 180 116 146 122 116" fill="none" stroke="#D6A442" stroke-width="3.4"/>'+
+ '<path d="M230 566 C204 452 192 348 184 252 C178 196 172 150 166 116" fill="none" stroke="#D6A442" stroke-width="3.4"/>'+
+ '<path d="M144 566 C136 450 140 340 142 250 C143 196 143 152 144 118" fill="none" stroke="#FFE8AC" stroke-width="3" stroke-dasharray="20 16" opacity=".92"/>'+
+ '<path d="M0 566 L58 566 C84 440 96 330 104 238 L86 116 L0 116 Z" fill="rgba(255,201,110,.05)"/>'+
+ '<path d="M286 566 L230 566 C204 452 192 348 184 252 L200 116 L286 116 Z" fill="rgba(255,201,110,.05)"/>'+
+ cross+trees+lamps+
+ car(122,60,"#7A1636","car",false)+car(168,430,"#173F6E","car2",true)+
+ ped(76,250,"#B5843C","ped")+ped(214,330,"#5E2A6E","ped2")+ped(66,470,"#1E5E4A","ped2")+ped(222,140,"#8C2B3E","ped")+
+ '<ellipse cx="144" cy="556" rx="130" ry="16" fill="rgba(255,201,110,.13)"/>'+
+ '<rect y="520" width="286" height="46" fill="rgba(4,6,12,.28)"/></svg>'}
 function unlockDistrict(index,animate){if(index>=game.mode.districtCount||index!==game.unlockedDistricts)return;
  var cfg=CONFIG.districts[index],old=$("locked");if(old)old.remove();
  var section=document.createElement("section");section.className="district";section.id="district-"+index;
