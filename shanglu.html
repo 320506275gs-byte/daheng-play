@@ -271,6 +271,39 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
   #overlay{padding:14px}.level-grid{gap:6px;padding-left:14px;padding-right:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== 美工精修 v4：黑金丝路 ===== */
+#app{background:radial-gradient(ellipse at 15% 0%,#1d2c40 0,transparent 45%),radial-gradient(ellipse at 85% 100%,#2a2113 0,transparent 50%),linear-gradient(165deg,#0a1422,#070e19 60%,#0d1322)}
+h1{background:linear-gradient(180deg,#fff0c4,#e9c67e 55%,#b98c44);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #dca95733)}
+.subtitle{color:#a8b8ca}
+#daily{border-color:#d5ac6373;background:linear-gradient(130deg,#d9af6726,#d9af670a);box-shadow:0 2px 10px #0003,inset 0 1px #ffe9bb22}
+.glass{background:linear-gradient(125deg,#1a2c42d9,#0e1a2ce8);border-color:#d5ac6330;box-shadow:inset 0 1px #ffffff08,0 8px 24px #0004}
+.hud{padding:14px 0 13px;border-radius:16px}
+.stat-label{color:#9db1c6;font-size:11.5px}
+.stat-value{font-size:26px}
+.stat-value.supply-low{color:#ff9d7a!important;text-shadow:0 0 12px #ff7a4d66}
+.map{border:1px solid #d5ac6352;border-radius:18px;background:radial-gradient(ellipse at 50% 42%,#17314a 0%,#0e2033 55%,#0a1626 100%);box-shadow:inset 0 0 0 1px #00000055,inset 0 0 60px #020916a6,0 10px 30px #0005}
+.map:before,.map:after{opacity:.5}
+.legend{font-size:11px;color:#9db1c6;gap:15px}
+.map-scale{color:#8ba0b6;font-size:10px}
+.road{stroke:#7d9cba;stroke-opacity:.62;stroke-width:1.5}
+.road.available{stroke:#e8c17a;stroke-opacity:.95;stroke-width:2.2;filter:drop-shadow(0 0 4px #e6bf7388)}
+.node .label{font-size:13.5px;fill:#c9dcee}
+.node .coord{fill:#829db6;font-size:8.6px}
+.node .outer{fill:#142a40;stroke:#7d9cba;stroke-width:1.5}
+.node.available .outer{stroke:#e8c17a;stroke-width:2}
+.node.available .inner{fill:#ffe0a1}
+.node.current .outer{stroke:#ffe0a1;stroke-width:2.4}
+.status{min-height:38px}
+#message{font-size:13px;color:#b9cbdd}
+#territory{font-size:11px;color:#e4c487;border:1px solid #d5ac6345;border-radius:999px;padding:5px 10px;background:#d9af6712}
+.controls{gap:10px}
+.control{min-height:76px;border-radius:16px;background:linear-gradient(160deg,#1e3049,#121f31);border:1px solid #8eacc83d;box-shadow:inset 0 1px #ffffff0a,0 6px 16px #0004;color:#c9dcee;font-size:13px}
+.control .icon{width:25px;height:25px}
+.control.primary{background:linear-gradient(155deg,#5a4626,#33291a);border-color:#e5bd7380;color:#ffe0a1;box-shadow:inset 0 1px #ffe9bb33,0 6px 18px #dca9572e}
+.badge{border-color:#dab16c73;background:#3d3120;color:#ffe0a1}
+.footer{color:#6d849d;letter-spacing:3px}
+.panel{background:linear-gradient(160deg,#16273c,#0c1828);border:1px solid #d5ac6352;border-radius:20px;box-shadow:0 24px 60px #000a,inset 0 1px #ffffff0d}
 </style>
 </head>
 <body>
@@ -355,6 +388,10 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
       </g>
       
         <g id="silkroad-scene" pointer-events="none">
+          <path d="M330 96Q240 60 170 108T28 210" fill="none" stroke="#d9b878" stroke-width="1.4" stroke-dasharray="2 7" opacity=".28"/>
+          <text x="292" y="86" fill="#d9b878" opacity=".34" font-size="11" letter-spacing="3" font-family="Songti SC,SimSun,serif">河西走廊</text>
+          <text x="158" y="92" fill="#d9b878" opacity=".3" font-size="11" letter-spacing="3" font-family="Songti SC,SimSun,serif">西域</text>
+          <text x="34" y="196" fill="#d9b878" opacity=".3" font-size="11" letter-spacing="3" font-family="Songti SC,SimSun,serif">中亚</text>
           <g fill="#cfe0f2">
             <circle cx="28" cy="34" r="1.1" opacity=".7"/><circle cx="72" cy="20" r=".8" opacity=".5"/>
             <circle cx="128" cy="40" r="1" opacity=".6"/><circle cx="196" cy="24" r=".8" opacity=".5"/>
@@ -376,7 +413,7 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
       <g id="nodes"></g>
     </svg>
     <div class="map-bottom">
-      <div class="legend"><span><i class="dot gold"></i>已连通</span><span><i class="dot"></i>待连通</span></div>
+      <div class="legend"><span><i class="dot gold"></i>已连通</span><span><i class="dot"></i>待连通</span><span><i class="dot" style="border-color:#57d9a3;background:#123528"></i>绿洲补给</span></div>
       <div class="map-scale"><i class="scale-line"></i>100 km</div>
     </div>
   </section>
@@ -892,7 +929,7 @@ function updateHUD(){
   const progress=territoryProgress();
   $("levelValue").textContent=dailyMode?"每日":pad(levelNumber);
   $("levelValue").classList.toggle("daily-value",dailyMode);
-  const sup=computeSupply();$("stepValue").textContent=sup===null?"充足":sup;
+  const sup=computeSupply();$("stepValue").textContent=sup===null?"充足":sup;$("stepValue").classList.toggle("supply-low",sup!==null&&sup<=2);
   $("cityValue").innerHTML=`${path.length}<small>/${level.nodes.length}</small>`;
   $("progressValue").textContent=progress.percent+"%";
   $("territoryValue").textContent=progress.lit+"/16 站";
