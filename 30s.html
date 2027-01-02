@@ -2625,6 +2625,198 @@ setInterval(refreshPanel,600);
 window.__bizPanel={refresh:refreshPanel,render:renderBiz,assets:assets,share:share,history:history};
 })();
 
+
+/* ===== v20 主页完整视觉与交互升级 =====
+   分析: v19信息分散在stats/goal/sysBar/bizPanel四层,3秒看不懂下一步;
+   方案: 顶部档案栏(等级头像现金资产每秒)+核心任务卡(最值得做+CTA直达)
+   +版图/财富/活动三入口芯片,隐藏重复层,SVG统一导航图标。不改逻辑/存档。 */
+(function(){
+var css=document.createElement("style");css.textContent=
+":root{--bg:#07111f;--surface:#0d1b2e;--surface-2:#12243a;--surface-3:#172c46;--gold:#f5c75b;--gold-strong:#ffda72;--blue:#3f8cff;--blue-bright:#65a6ff;--cyan:#52d7df;--success:#42d39a;--text-secondary:#9babbe;--line:rgba(255,255,255,.08)}"+
+".hud{padding:8px 10px 7px}"+
+"#v20Top{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:16px;"+
+"background:linear-gradient(120deg,rgba(38,52,86,.96),rgba(10,14,26,.97) 60%);"+
+"border:1px solid rgba(232,199,131,.55);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16)}"+
+"#v20Top .ava{position:relative;flex:none;width:42px;height:42px}"+
+"#v20Top .ava .spr{width:42px;height:42px;border-radius:50%;border:2px solid #E8C783;display:block;background-size:400% 100%;box-shadow:0 0 14px rgba(232,199,131,.45)}"+
+"#v20Lv{position:absolute;right:-5px;bottom:-4px;background:linear-gradient(180deg,#FFE7A8,#D8AD61);color:#2C1A08;"+
+"font-size:9px;font-weight:900;border-radius:7px;padding:1px 4px;border:1px solid #FFF0BE}"+
+"#v20Top .who{flex:none;min-width:54px}#v20Title{font-size:13px;font-weight:900;color:#FFE8AC;letter-spacing:1px;white-space:nowrap}"+
+"#v20Sub{font-size:9.5px;font-weight:800;color:#93A4C4;white-space:nowrap;margin-top:1px}"+
+"#v20Top .mets{display:flex;flex:1;gap:6px;min-width:0}"+
+"#v20Top .met{flex:1;min-width:0;text-align:center;padding:4px 1px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}"+
+"#v20Top .mv{font-size:13px;font-weight:900;color:#FFE8AC;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}"+
+"#v20Top .mv.blue{color:#7FB2FF}#v20Top .mv.green{color:#2FE6A8}"+
+"#v20Top .ml{font-size:9px;white-space:nowrap;font-weight:800;color:#93A4C4;letter-spacing:1px}"+
+".hud .stats,.hud .goal-row,.hud .progress,#sysBar,#bizPanel .bp-row{display:none!important}"+
+"#bizPanel{margin-top:6px;padding:0;background:none;border:0;box-shadow:none}"+
+"#intelBar{margin-top:0}"+
+"#v20Mission{display:flex;align-items:center;gap:9px;margin-top:6px;padding:8px 10px;border-radius:16px;"+
+"background:linear-gradient(120deg,rgba(76,55,16,.92),rgba(16,20,36,.97) 62%);border:1px solid rgba(255,195,41,.65);"+
+"box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,190,.35)}"+
+"#v20Mission .tag{flex:none;font-size:9px;font-weight:900;color:#2C1A08;background:linear-gradient(180deg,#FFE7A8,#FFBE38);border-radius:6px;padding:2px 5px;letter-spacing:1px}"+
+"#v20Mission .body{flex:1;min-width:0}#v20MTitle{font-size:13.5px;font-weight:900;color:#FFF4CE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+"#v20MSub{font-size:10.5px;font-weight:800;color:#C9CFDB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}"+
+"#v20MBar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}"+
+"#v20MFill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3E7CB1,#FFC329,#FFE8AC);transition:width .6s cubic-bezier(.22,1,.36,1)}"+
+"#v20MCta{flex:none;padding:10px 13px;border-radius:12px;font-size:13px;font-weight:900;color:#2C1A08;"+
+"background:linear-gradient(165deg,#FFF0C1,#D8AD61 45%,#FFE7A8 58%,#B17C32);border:1px solid #FFE8AC;"+
+"box-shadow:0 4px 0 #674218,0 8px 20px rgba(216,173,97,.35);transition:transform .12s,filter .12s}"+
+"#v20MCta:active{transform:translateY(2px) scale(.96)}"+
+"#v20Chips{display:flex;gap:6px;margin-top:6px}"+
+".v20-chip{flex:1;min-width:0;text-align:left;padding:7px 8px;border-radius:13px;color:#EDF2FF;"+
+"background:linear-gradient(160deg,rgba(24,34,58,.95),rgba(8,12,22,.97));border:1px solid rgba(96,150,255,.4);"+
+"box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .12s,filter .12s}"+
+".v20-chip:active{transform:scale(.96);filter:brightness(1.25)}"+
+".v20-chip .ct{font-size:10.5px;white-space:nowrap;font-weight:900;color:#7FB2FF;letter-spacing:1px;display:flex;justify-content:space-between}"+
+".v20-chip .ct b{color:#FFE8AC}.v20-chip .cd{font-size:9.5px;font-weight:800;color:#A4A9B6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}"+
+".v20-chip .cbar{height:4px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}"+
+".v20-chip .cbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3E7CB1,#FFC329);transition:width .6s}"+
+"#bottomNav button .nic svg{width:21px;height:21px;display:block;margin:0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"+
+"#bottomNav button{transition:transform .12s,color .15s,background .15s}"+
+"#bottomNav button.on{box-shadow:inset 0 2px 0 #FFC329,0 -6px 18px rgba(255,195,41,.22)}"+
+"#sideLeft{top:356px}#sideRight{top:356px}"+
+"#v20Hero{position:relative;overflow:hidden;margin-top:6px;padding:9px 12px;border-radius:18px;border:1px solid rgba(245,199,91,.25);background:linear-gradient(135deg,rgba(245,199,91,.14),transparent 48%),linear-gradient(145deg,#172c46,#0d1b2e 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 36px rgba(0,0,0,.18)}"+
+"#v20Hero .hh{display:flex;justify-content:space-between;align-items:center;color:var(--text-secondary);font-size:10.5px;font-weight:700}"+
+"#v20Hero .live{color:var(--success)}#v20Hero .live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px rgba(66,211,154,.12);margin-right:5px}"+
+"#v20HeroCash{color:var(--gold-strong);font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.15}"+
+"#v20Hero .ir{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px;font-size:11.5px;font-weight:700;color:var(--text-secondary)}"+
+"#v20HeroInc{color:var(--success)}"+
+"#v20LvBar{height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}#v20LvFill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px;transition:width .6s}"+
+"#v20MReward{flex:none;color:var(--gold);font-size:10px;font-weight:800;border:1px solid rgba(245,199,91,.35);border-radius:8px;padding:3px 6px;background:rgba(245,199,91,.1)}"+
+"#v20Spark{width:100%;height:18px;display:block;margin-top:3px}"+
+"@media(max-width:360px){#v20Top .who{display:none}#v20Top .mv{font-size:13px}}"+
+"@media(min-width:900px){#game{max-width:640px}#bottomNav{width:640px}.v11-sheet,#bizSheet,#drawer{width:min(100%,640px)}}";
+document.head.appendChild(css);
+
+var hud=document.querySelector(".hud");
+var top=document.createElement("div");top.id="v20Top";
+top.innerHTML='<div class="ava">'+spr("ch",4,1,0,"v20-ava")+'<span id="v20Lv">Lv.1</span></div>'+
+  '<div class="who"><div id="v20Title">创业新贵</div><div id="v20Sub">商业帝国 · 起步</div><div id="v20LvBar"><div id="v20LvFill" style="width:20%"></div></div></div>'+
+ '<div class="mets">'+
+ '<div class="met" style="display:none"><div class="mv" id="v20Cash">0</div><div class="ml">现金</div></div>'+
+ '<div class="met"><div class="mv blue" id="v20Assets">0</div><div class="ml">总资产</div></div>'+
+ '<div class="met"><div class="mv green" id="v20Inc">+0/秒</div><div class="ml">每秒收入</div></div>'+
+ '<div class="met"><div class="mv" id="v20Shops">0/20</div><div class="ml">产业</div></div></div>';
+hud.insertBefore(top,hud.firstChild);
+
+var hero=document.createElement("div");hero.id="v20Hero";
+hero.innerHTML='<div class="hh"><span>可用资金 · CASH</span><span class="live"><i></i>实时增长</span></div>'+
+ '<div id="v20HeroCash">0</div><div class="ir"><span>每秒收入</span><span id="v20HeroInc">+0 / 秒</span></div>';
+hud.appendChild(hero);
+var mission=document.createElement("div");mission.id="v20Mission";
+mission.innerHTML='<span class="tag">核心任务</span><div class="body">'+
+ '<div id="v20MTitle">买下第一家店</div><div id="v20MSub">开始你的商业帝国</div>'+
+ '<div id="v20MBar"><div id="v20MFill"></div></div></div>'+
+ '<span id="v20MReward">奖励</span><button id="v20MCta">去完成</button>';
+hud.appendChild(mission);
+
+var chips=document.createElement("div");chips.id="v20Chips";
+chips.innerHTML=
+ '<button class="v20-chip" id="v20World"><span class="ct">世界版图 <b id="v20WorldN">0/16城</b></span>'+
+ '<div class="cd" id="v20WorldD">征服下一座城市</div><div class="cbar"><i id="v20WorldBar"></i></div></button>'+
+ '<button class="v20-chip" id="v20Wealth"><span class="ct">财富成长 <b id="v20WealthN">Lv.1</b></span>'+
+  '<div class="cd" id="v20WealthD">下一里程碑</div><svg id="v20Spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline id="v20SparkLine" fill="none" stroke="#f5c75b" stroke-width="2" points="0,20 100,20"/></svg><div class="cbar"><i id="v20WealthBar"></i></div></button>'+
+ '<button class="v20-chip" id="v20Act"><span class="ct">活动中心 <b>10关</b></span>'+
+ '<div class="cd" id="v20ActD">奖励关 · 随机事件 · 爆单</div><div class="cbar"><i id="v20ActBar" style="width:100%"></i></div></button>';
+hud.appendChild(chips);
+
+/* 底部导航统一SVG图标(去emoji) */
+var ICONS={
+ biz:'<svg viewBox="0 0 24 24"><path d="m4 10 8-6 8 6v9H4v-9Z"/><path d="M9 19v-5h6v5"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M5 20V5h10v15"/><path d="M15 10h4v10"/><path d="M8 8h4M8 12h4M8 16h4"/><path d="M3 20h18"/></svg>',
+ talent:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+ act:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 9h16"/><path d="M8 13h3M13 13h3M8 16h3"/></svg>',
+ group:'<svg viewBox="0 0 24 24"><path d="M4 8.5 8.2 12 12 5l3.8 7L20 8.5l-1.5 9H5.5L4 8.5Z"/><path d="M6.2 20h11.6"/></svg>'};
+document.querySelectorAll("#bottomNav button").forEach(function(b){
+ var nic=b.querySelector(".nic");if(nic&&ICONS[b.dataset.tab])nic.innerHTML=ICONS[b.dataset.tab]});
+var mute=$("muteBtn");if(mute)mute.style.display="none";
+
+var TITLES=[[0,"创业新贵"],[3,"街区老板"],[6,"商圈大亨"],[10,"城市巨头"],[14,"资本大鳄"],[18,"商业帝王"]];
+var MILES=[100,500,2000,5000,15000,50000,150000,500000];
+function fmt(n){n=Math.floor(n);return n>=10000?(Math.round(n/100)/100)+"万":String(n)}
+function assets(){if(window.__bizPanel)return __bizPanel.assets();
+ return game?Math.floor(game.money):0}
+function level(){if(!game)return 1;var s=ensureSys();
+ return 1+Math.floor((game.ownedCount*2+(s?s.rivalsDefeated:0)+conqueredCount())/3)}
+function titleOf(lv){var t=TITLES[0][1];TITLES.forEach(function(x){if(lv>=x[0])t=x[1]});return t}
+var curMission=null;
+function computeMission(){
+ if(!game)return null;
+ var unowned=game.shops.filter(function(s){return !s.owned})
+   .sort(function(a,b){return a.price-b.price});
+ var afford=unowned.filter(function(s){return game.money>=s.price})[0];
+ if(afford)return{kind:"buy",shop:afford,title:"收购「"+afford.name+"」",
+  sub:"售价 "+afford.price+" · 开业后 +"+(2*sysMult()).toFixed(1)+"/秒 · 产业 "+game.ownedCount+"/"+game.totalShops,
+  prog:1,cta:"立即收购"};
+ var ups=game.shops.filter(function(s){return s.owned&&!s.maxed&&game.money>=s.upgradeCost})
+   .sort(function(a,b){return a.upgradeCost-b.upgradeCost});
+ if(ups.length)return{kind:"upgrade",shop:ups[0],title:"升级「"+ups[0].name+"」至 Lv."+(ups[0].level+1),
+  sub:"费用 "+ups[0].upgradeCost+" · 收入提升至 +"+((ups[0].level+2)*sysMult()).toFixed(1)+"/秒",
+  prog:1,cta:"立即升级"};
+ if(unowned.length){var n=unowned[0];
+  return{kind:"save",shop:n,title:"攒钱收购「"+n.name+"」",
+   sub:"还差 "+Math.ceil(n.price-game.money)+" · 点你的店或进奖励关加速",
+   prog:Math.min(1,game.money/n.price),cta:"去赚钱"}}
+ var notMax=game.shops.filter(function(s){return !s.maxed})
+   .sort(function(a,b){return a.upgradeCost-b.upgradeCost})[0];
+ if(notMax)return{kind:"save",shop:notMax,title:"攒钱升级「"+notMax.name+"」",
+  sub:"还差 "+Math.ceil(notMax.upgradeCost-game.money)+" · 满级成地标",
+  prog:Math.min(1,game.money/notMax.upgradeCost),cta:"去赚钱"};
+ return{kind:"rival",title:"挑战城市霸主，纵横天下",
+  sub:"谈判收购霸主 · 全收益永久 +10%",prog:conqueredCount()/16,cta:"去谈判"}}
+function refresh(){
+ if(!game)return;
+ var lv=level(),a=assets();
+ $("v20Lv").textContent="Lv."+lv;
+ $("v20Title").textContent=titleOf(lv);
+ $("v20Sub").textContent="产业 "+game.ownedCount+"/"+game.totalShops+" · 版图 "+conqueredCount()+"/16城";
+ $("v20Cash").innerHTML=curIcon("coin","sm")+fmt(game.money);
+ $("v20HeroCash").textContent=fmt(game.money);
+ $("v20HeroInc").textContent="+"+(Math.round(getTotalIncome()*10)/10)+" / 秒";
+ $("v20LvFill").style.width=((game.ownedCount*2+conqueredCount())%3/3*100)+"%";
+ $("v20Assets").textContent=fmt(a);
+ $("v20Inc").textContent="+"+(Math.round(getTotalIncome()*10)/10)+"/秒";
+ $("v20Shops").textContent=game.ownedCount+"/"+game.totalShops;
+ curMission=computeMission();
+ if(curMission){$("v20MTitle").textContent=curMission.title;
+  $("v20MSub").textContent=curMission.sub;
+  $("v20MFill").style.width=Math.round(curMission.prog*100)+"%";
+  $("v20MCta").textContent=curMission.cta;
+  $("v20MReward").textContent=curMission.shop&&!curMission.shop.owned?
+   "奖励 +"+(2*sysMult()).toFixed(1)+"/秒":"奖励 收益提升"}
+ var conq=conqueredCount(),nextCity=CITIES[ORDER[Math.min(15,conq)]];
+ $("v20WorldN").textContent=conq+"/16城";
+ $("v20WorldD").textContent=conq>=15?"版图近乎全亮 · 经营已征服城市":
+  "下一城「"+nextCity.name+"」· 再收购 "+(2-(game.ownedCount%2))+" 家店点亮";
+ $("v20WorldBar").style.width=Math.round(conq/16*100)+"%";
+ var mile=MILES.filter(function(m){return a<m})[0];
+ $("v20WealthN").textContent="企业 Lv."+lv;
+ $("v20WealthD").textContent=mile?"资产里程碑 "+fmt(mile)+" · 还差 "+fmt(mile-a):"已达最高财富里程碑";
+ $("v20WealthBar").style.width=(mile?Math.min(100,Math.round(a/mile*100)):100)+"%";
+ var s=ensureSys();
+ var hist=(window.__bizPanel&&__bizPanel.history)||[];
+ if(hist.length>1){var mx=Math.max.apply(null,hist),mn=Math.min.apply(null,hist);
+  $("v20SparkLine").setAttribute("points",hist.map(function(v,i){
+   return (i/(hist.length-1)*100)+","+(22-(mx>mn?(v-mn)/(mx-mn)*18:9))}).join(" "))}
+ $("v20ActD").textContent="奖励关10 · 事件已完成 "+(s?s.eventsDone:0)+" · 爆单点店×3";
+}
+$("v20MCta").addEventListener("click",function(){
+ if(!game||!curMission)return;audio();
+ if(curMission.kind==="buy"){curMission.shop.buy();updateHUD()}
+ else if(curMission.kind==="upgrade"){curMission.shop.upgrade();updateHUD()}
+ else if(curMission.kind==="rival"){document.querySelector('[data-tab="group"]').click()}
+ else{document.querySelector('[data-tab="act"]').click()}
+ refresh()});
+$("v20World").addEventListener("click",function(){$("mapBtn").click()});
+$("v20Wealth").addEventListener("click",function(){var b=$("bizBtn");if(b)b.click()});
+$("v20Act").addEventListener("click",function(){
+ document.querySelector('[data-tab="act"]').click()});
+setInterval(refresh,500);
+window.__v20={refresh:refresh,mission:computeMission,level:level,assets:assets};
+refresh();
+})();
+
 /* ---------- v17 截图模式：四种状态同框 ---------- */
 if(location.search.indexOf("shotv17")>-1||location.search.indexOf("shotv18")>-1||location.search.indexOf("shotv19")>-1||location.search.indexOf("shotv20")>-1){
  startGame();game.money=2600;
@@ -2696,6 +2888,17 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
   window.__bizPanel.render();
   assert17("v19uxRanking",document.querySelectorAll(".rank-row").length===8&&document.querySelectorAll(".rival-row").length>=5);
   assert17("v19uxTrendIntel",!!document.getElementById("trendCv")&&!!document.getElementById("intelTxt"));
+   assert17("v20TopBar",!!$("v20Top")&&!!$("v20Cash")&&!!$("v20Assets")&&!!$("v20Inc")&&!!$("v20Lv"));
+   startGame();game.money=100;window.__v20.refresh();
+   assert17("v20MissionBuy",window.__v20.mission().kind==="buy"&&$("v20MTitle").textContent.indexOf("收购")>-1);
+   var _own0=game.ownedCount;$("v20MCta").click();
+   assert17("v20MissionCtaWorks",game.ownedCount===_own0+1);
+   assert17("v20Chips",!!$("v20World")&&!!$("v20Wealth")&&!!$("v20Act")&&$("v20WorldN").textContent.indexOf("/16")>-1);
+   assert17("v20NavSvg",document.querySelectorAll("#bottomNav button .nic svg").length===5);
+   $("v20Act").click();
+   assert17("v20ActOpens",document.querySelector('[data-tab="act"]').classList.contains("on"));$("rewardPanel").hidden=true;resumeMain();
+   assert17("v20GptHero",!!$("v20HeroCash")&&!!$("v20MReward")&&!!$("v20SparkLine"));
+   assert17("v20LevelWealth",window.__v20.level()>=1&&$("v20WealthN").textContent.indexOf("Lv.")>-1);
  }catch(e){steps17.push("v17exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+steps17.join(" | ");
  document.title=window.__testResult;
