@@ -1581,6 +1581,12 @@ button{
 .cell{height:44px}
 .btn{padding:9px 4px}
 .msg{min-height:18px;margin-top:2px}
+
+/* 美工会落地:交付盖章 + 背景收敛 */
+.stamp{position:absolute;left:50%;top:42%;z-index:40;transform:translate(-50%,-50%) rotate(-12deg);border:4px solid #c0392b;color:#e74c3c;background:rgba(255,245,235,.92);font-size:34px;font-weight:900;letter-spacing:6px;padding:8px 18px 8px 24px;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:none;animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.4);opacity:0}60%{transform:translate(-50%,-50%) rotate(-12deg) scale(.94);opacity:1}100%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+.board{background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(120,160,210,.14),transparent 70%),linear-gradient(180deg,#0d1622 0%,#101c2b 55%,#0a111b 100%)!important}
+.slotbar{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 0 #0a111b!important}
 </style>
 <div class="wrap" id="app"></div>
 <script>
@@ -1627,7 +1633,7 @@ function makeLevel(level,bankrupt){
   });
  }
  if(level===2)assignSolvable(tiles,r);
- return {level:level,bankrupt:bankrupt||0,revived:false,tiles:tiles,slot:[],hold:[],groups:0,picks:0,props:{move:1,shuffle:1,undo:1},
+ return {level:level,bankrupt:bankrupt||0,revived:false,stamp:"",tiles:tiles,slot:[],hold:[],groups:0,picks:0,props:{move:1,shuffle:1,undo:1},
   msg:level===1?"第一天上班：凑齐3个同岗位交付项目":"今日同题：全民同一副牌，员工会摸鱼，小心传染",over:"",counted:false,hist:[]};
 }
 var state=window.hatchWidget.getState(makeLevel(1,0));
@@ -1650,7 +1656,7 @@ function insertSlot(item){
  var same=state.slot.filter(function(s){return s.t===item.t});
  if(same.length===3){
   state.slot=state.slot.filter(function(s){return s.t!==item.t});
-  state.groups++;beep(880);
+  state.groups++;state.stamp="已交付";beep(880);
   var left=state.tiles.filter(function(t){return !t.gone});
   if(state.groups%4===0&&left.length>=9){
    var bag=shuffle(left.map(function(t){return t.t}),Math.random);
@@ -1699,7 +1705,7 @@ function pick(id){
  if(state.over)return;
  var tile=state.tiles.filter(function(t){return t.id===id})[0];
  if(!tile||tile.gone||covered(tile))return;
- snapshot();
+ snapshot();state.stamp="";
  if(tile.sleep){
   tile.sleep=false;tile.age=0;
   state.msg="把"+TYPES[tile.t].n+"点醒了，继续干活";beep(700);save();return;
@@ -1742,9 +1748,9 @@ function miniHTML(item,holdIdx){
  var attr=holdIdx===null?"":' data-hold="'+holdIdx+'"';
  return '<button class="mini"'+attr+'><span class="ic" style="background:'+ty.col+'">'+ty.c+'</span><span class="nm">'+ty.n+'</span></button>';
 }
-function propBtn(name,label){
+function propBtn(name,label,benefit){
  var free=state.props[name]>0;
- return '<button class="btn'+(free?"":" primary")+'" data-prop="'+name+'">'+label+'<small>'+(free?"免费1次":"看广告再用")+'</small></button>';
+ return '<button class="btn'+(free?"":" primary")+'" data-prop="'+name+'">'+label+'<small>'+(free?"免费1次":"看广告·"+benefit)+'</small></button>';
 }
 function render(){
  var left=state.tiles.filter(function(t){return !t.gone}).length;
@@ -1758,10 +1764,10 @@ function render(){
  app.innerHTML=
  '<div class="top"><div><div class="title">员工别摸鱼了</div><div class="sub">你是老板 · 凑齐3个同岗位交付项目</div></div><div class="badge">第 '+state.level+' 天</div></div>'+
  '<div class="stats"><div class="stat"><b>'+left+'</b><span>剩余员工</span></div><div class="stat"><b>'+state.groups+'</b><span>已交付项目</span></div><div class="stat"><b>'+state.slot.length+'/7</b><span>工位槽</span></div></div>'+
- '<div class="board"><div class="win" style="left:18px"></div><div class="win" style="right:18px"></div>'+board+overlay+'</div>'+
+ '<div class="board"><div class="win" style="left:18px"></div><div class="win" style="right:18px"></div>'+board+(state.stamp?'<div class="stamp">'+state.stamp+'</div>':"")+overlay+'</div>'+
  '<div class="holdrow"><span class="holdlabel">待命区</span><div class="hold">'+state.hold.map(function(h,i){return miniHTML(h,i)}).join("")+'</div></div>'+
  '<div class="slotbar">'+cells+'</div>'+
- '<div class="btns">'+propBtn("move","喊外包")+propBtn("shuffle","重新排班")+propBtn("undo","撤回消息")+'</div>'+
+ '<div class="btns">'+propBtn("move","喊外包","移出3人")+propBtn("shuffle","重新排班","全部洗牌")+propBtn("undo","撤回消息","退回一步")+'</div>'+
  '<div class="btns"><button class="btn" data-act="retry">重开这一天</button><button class="btn" data-act="'+(state.level===1?"level2":"level1")+'">'+(state.level===1?"跳到第二天":"回第一天")+'</button></div>'+
  '<div class="msg">'+(state.msg||"")+'</div>';
  app.querySelectorAll("[data-pick]").forEach(function(el){el.addEventListener("click",function(){pick(parseInt(el.getAttribute("data-pick"),10))})});
