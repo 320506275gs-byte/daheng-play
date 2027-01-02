@@ -1604,7 +1604,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
    点建筑走射线检测，点按钮走原 DOM 逻辑，两者不冲突。WebGL 不可用时保留 v16 SVG。 */
 (function(){
 var THREE=window.__THREE_EMBEDDED__||null;
-var V17={ok:false,version:"v21",camZ:6,camTargetZ:6,camY:72,camTargetY:72,camX:0,camTargetX:0,fly:null,scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
+var V17={ok:false,version:"v22",camZ:6,camTargetZ:6,camY:72,camTargetY:72,camX:0,camTargetX:0,fly:null,scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
  cityStats:{intersections:12,crossRoads:8,blocks:5,landPlots:20,components:["商铺","餐饮","商场","写字楼","酒店","工厂","仓库","总部"]},
  buildingCount:function(){var n=0;V17.scenes.forEach(function(r){if(r)n+=r.hits.length});return n},
  landmarkCount:function(){var n=0;if(typeof game!=="undefined"&&game)game.shops.forEach(function(s){if(s._3d&&s._3d.landmark&&s._3d.landmark.children.length>2)n++});return n}};
@@ -1968,6 +1968,204 @@ function buildLandmark(shop){
  return g;
 }
 
+/* ---------- v22 行业精细建模：玻璃店面+室内陈列+外摆+品牌 ---------- */
+function posterTex(shop){return cached("poster"+shop.id,function(){
+ var p=cnv(160,220),x=p[1],g=x.createLinearGradient(0,0,0,220);
+ g.addColorStop(0,shade(shop.color,1.35));g.addColorStop(1,shade(shop.color,.45));
+ x.fillStyle=g;x.fillRect(0,0,160,220);
+ x.strokeStyle="#FFE8AC";x.lineWidth=5;x.strokeRect(5,5,150,210);
+ x.textAlign="center";x.font="74px sans-serif";x.fillText(shop.icon,80,105);
+ x.fillStyle="#FFF6DE";x.font="900 30px 'PingFang SC',sans-serif";x.fillText(shop.name,80,162);
+ x.fillStyle="#FFE8AC";x.font="900 19px sans-serif";x.fillText("★ 新品上市 ★",80,196);
+ return tex(p[0])})}
+function menuTex(shop){return cached("menu"+shop.id,function(){
+ var p=cnv(256,128),x=p[1];x.fillStyle="#FFF6E2";x.fillRect(0,0,256,128);
+ x.fillStyle=shade(shop.color,.8);x.fillRect(0,0,256,34);
+ x.fillStyle="#FFF";x.font="900 21px 'PingFang SC',sans-serif";x.textAlign="center";
+ x.fillText(shop.icon+" "+shop.name+" 菜单",128,24);
+ x.textAlign="left";x.font="700 17px sans-serif";
+ for(var i=0;i<3;i++){x.fillStyle="#5A4632";x.fillText(["招牌推荐","人气精选","店长特调"][i],16,62+i*24);
+  x.fillStyle="#C96A2B";x.textAlign="right";x.fillText("¥"+(12+i*6),240,62+i*24);x.textAlign="left"}
+ return tex(p[0])})}
+var glassMat22=new THREE.MeshPhysicalMaterial({color:0xBFE4FF,transparent:true,opacity:.16,
+ roughness:.06,metalness:.1,side:THREE.DoubleSide,depthWrite:false});
+function buildDetail(shop){
+ var g=new THREE.Group();g.name="detail-"+shop.name;
+ var brand=parseInt(shop.color.slice(1),16);
+ var B=lm(brand),W=lm(0xFFF6E8),D=darkMetal,WD=lm(0x8A5A3B),ST=lm(0xC8D2DE,0x5A6A7E),
+     GR=lm(0x3E9E5C),BK=lm(0x1A1E28);
+ function A(m){g.add(m);return m}
+ function bx(w,h,d,mat,x,y,z){return A(box(w,h,d,mat,x,y,z))}
+ function cy(rt,rb,h,mat,x,y,z){return A(cyl(rt,rb,h,mat,x,y,z))}
+ function sp(r,mat,x,y,z,sx,sy,sz){return A(sph(r,mat,x,y,z,sx,sy,sz))}
+ /* 地台台阶+室内暖光背墙+吊顶灯带 */
+ bx(5.2,.16,1.7,lm(0xE8DCC2),0,.08,2.15);
+ bx(4.7,2.5,.12,lm(0xFFE2B0,0xFFBE6B),0,1.32,1.58);
+ bx(4.7,.14,1.15,W,0,2.62,2.05);
+ bx(4.2,.07,.12,goldBright,0,2.52,2.2);
+ /* 玻璃幕墙:框+玻璃+反射斜光 */
+ [-2.35,-.8,.8,2.35].forEach(function(px){bx(.11,2.55,.11,D,px,1.32,2.55)});
+ bx(4.85,.13,.13,D,0,2.62,2.55);bx(4.85,.13,.13,D,0,.14,2.55);
+ var glass=new THREE.Mesh(new THREE.PlaneGeometry(4.7,2.42),glassMat22);
+ glass.position.set(0,1.36,2.56);g.add(glass);
+ var refl=bx(.5,2.3,.02,new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.13,depthWrite:false}),-1.4,1.36,2.58);
+ refl.rotation.z=.32;
+ /* 入口玻璃门+把手+门垫 */
+ bx(1.05,2.3,.07,lm(0x9ED4F2,0x3A7AB8),1.55,1.28,2.6);
+ bx(.07,.62,.07,goldMat,1.18,1.25,2.68);
+ bx(1.3,.05,.75,lm(0x7A1836),1.55,.2,2.95);
+ /* 品牌LOGO圆牌+侧灯箱 */
+ var logo=cy(.52,.52,.16,B,-2.0,3.05,2.2);logo.rotation.x=Math.PI/2;
+ var logoIn=cy(.38,.38,.18,W,-2.0,3.05,2.22);logoIn.rotation.x=Math.PI/2;
+ sp(.2,B,-2.0,3.05,2.36,1,1,.45);
+ bx(.62,1.5,.18,B,2.62,2.2,2.1);
+ var poster=new THREE.Mesh(new THREE.PlaneGeometry(.86,1.18),
+  new THREE.MeshBasicMaterial({map:posterTex(shop),toneMapped:false}));
+ poster.position.set(-2.85,1.15,2.75);poster.rotation.y=.28;g.add(poster);
+ bx(.94,1.26,.06,D,-2.88,1.15,2.7).rotation.y=.28;
+ /* 菜单灯箱(室内背墙) */
+ var menu=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.95),
+  new THREE.MeshBasicMaterial({map:menuTex(shop),toneMapped:false}));
+ menu.position.set(-.9,2.0,1.66);g.add(menu);
+ /* 通用室内:收银台+POS+吊灯 */
+ var interior=new THREE.Group();g.add(interior);
+ function IB(w,h,d,mat,x,y,z){var m=box(w,h,d,mat,x,y,z);interior.add(m);return m}
+ function IC(rt,rb,h,mat,x,y,z){var m=cyl(rt,rb,h,mat,x,y,z);interior.add(m);return m}
+ function IS(r,mat,x,y,z,sx,sy,sz){var m=sph(r,mat,x,y,z,sx,sy,sz);interior.add(m);return m}
+ IB(2.5,.92,.62,B,-.75,.62,2.05);IB(2.6,.09,.72,W,-.75,1.12,2.05);
+ IB(.42,.34,.06,BK,-1.55,1.42,2.0);IB(.3,.2,.03,lm(0x7FE3F5,0x2A9AB8),-1.55,1.44,2.05);
+ [-1.6,0,1.6].forEach(function(px){IC(.03,.03,.4,D,px,2.35,2.1);
+  var sh=IC(.16,.24,.2,goldMat,px,2.1,2.1);IS(.09,goldBright,px,1.98,2.1)});
+ function shelf(x,cols){IB(1.15,1.7,.34,WD,x,1.0,1.82);
+  for(var r2=0;r2<3;r2++){IB(1.05,.06,.4,W,x,.55+r2*.5,1.86);
+   for(var c2=0;c2<4;c2++)IB(.17,.3,.2,lm(cols[(r2+c2)%cols.length]),x-.4+c2*.27,.74+r2*.5,1.88)}}
+ function tableSet(x,z){IC(.42,.42,.06,W,x,.78,z);IC(.05,.07,.72,D,x,.4,z);
+  IB(.42,.5,.42,B,x-.62,.42,z);IB(.42,.5,.42,B,x+.62,.42,z)}
+ function plant(x,z,s){IC(.24*s,.3*s,.42*s,lm(0xB85C38),x,.36*s,z);
+  IS(.42*s,GR,x,.85*s,z);IS(.3*s,lm(0x58B368),x+.25*s,1.05*s,z+.1)}
+ function cup(x,y,z,c){IC(.09,.065,.24,lm(c),x,y,z);IC(.095,.095,.04,W,x,y+.14,z)}
+ /* 行业专属室内+设备 */
+ switch(shop.name){
+ case "奶茶店":
+  IB(1.7,.95,.55,ST,1.05,.64,1.95); /* 制作台 */
+  [0xE5487E,0xF6C6D8,0xD98A4B].forEach(function(c,i){cup(.55+i*.45,1.3,1.95,c)});
+  IC(.16,.16,.5,ST,1.75,1.42,1.9);IS(.13,lm(0x2A1A12),1.75,1.72,1.9); /* 珍珠锅 */
+  shelf(-2.0,[0xF6C6D8,0xE5487E,0xFFF3D6,0xBFE8C8]);
+  tableSet(-1.7,2.25);cup(-1.7,.98,2.25,0xE5487E);break;
+ case "汉堡店":
+  IB(1.8,.9,.6,ST,1.0,.62,1.92);IB(1.5,.12,.45,BK,1.0,1.13,1.92); /* 煎台 */
+  [-.4,0,.4].forEach(function(o){IC(.2,.2,.09,lm(0x6B3A1E),1.0+o,1.24,1.92)});
+  IB(.9,1.15,.5,lm(0xD93636),-2.0,1.05,1.9); /* 保温柜 */
+  tableSet(-1.2,2.3);tableSet(.9,2.3);break;
+ case "咖啡店":
+  IB(1.5,.75,.6,BK,1.1,.75,1.9);IC(.14,.14,.4,ST,.75,1.3,1.95);
+  IC(.14,.14,.4,ST,1.35,1.3,1.95);cup(1.05,1.22,2.15,0xFFFFFF); /* 咖啡机 */
+  shelf(-2.0,[0x8A5A3B,0x4A2C16,0xE8DCC2,0x3E7CB1]);
+  tableSet(-1.5,2.3);cup(-1.5,.98,2.3,0x8A5A3B);break;
+ case "面包店":
+  IB(2.2,.85,.7,lm(0xBFE4FF,0x6FB7FF),-.4,.6,2.1); /* 展示柜 */
+  [-.9,-.4,.1].forEach(function(o){IS(.24,lm(0xD99A4E),o,1.12,2.1,1.3,.7,.9)});
+  shelf(1.85,[0xF2B45C,0xD99A4E,0xFFF3D6,0xC96A2B]);break;
+ case "水果店":
+  [-1.7,-.6,.5,1.6].forEach(function(x,i){
+   IB(.95,.42,.7,WD,x,.42,2.05);
+   var cols=[0xE5484D,0xF59A23,0x58B368,0xFFD76A];
+   [-.25,0,.25].forEach(function(o){IS(.17,lm(cols[i]),x+o,.78,2.05)})});
+  break;
+ case "披萨店":
+  IB(1.4,1.5,.8,lm(0x8E4A2B),1.5,1.05,1.9);IC(.42,.42,.1,BK,1.5,.95,2.32).rotation.x=Math.PI/2;
+  IS(.16,lm(0xFF8A3C,0xFF6B1A),1.5,.95,2.36); /* 窑炉火光 */
+  tableSet(-1.5,2.3);IC(.4,.4,.06,lm(0xFFC329),-1.5,.86,2.3);break;
+ case "甜品店":
+  IB(2.2,.9,.7,lm(0xF6C6D8),-.4,.62,2.1);
+  [-1.0,-.4,.2].forEach(function(o){IC(.26,.26,.3,W,o,1.22,2.1);IS(.1,lm(0xD93636),o,1.45,2.1)});
+  shelf(1.85,[0xF6C6D8,0xE5487E,0xFFF3D6,0xB58BFF]);tableSet(-1.8,2.35);break;
+ case "便利店":
+  shelf(-1.9,[0x49B8AE,0xF59A23,0xE5484D,0x3E7CB1]);
+  shelf(-.5,[0xFFD76A,0x58B368,0xE5487E,0x7FE3F5]);
+  IB(1.1,1.9,.55,lm(0xBFE4FF,0x6FB7FF),1.7,1.12,1.88); /* 冷柜 */
+  IB(.95,.08,.05,goldBright,1.7,2.12,2.18);break;
+ case "服装店":
+  [-1.6,.2].forEach(function(x){IC(.04,.04,1.7,D,x-.7,1.0,2.0);IC(.04,.04,1.7,D,x+.7,1.0,2.0);
+   var bar=IC(.035,.035,1.5,D,x,1.85,2.0);bar.rotation.z=Math.PI/2;
+   [0xE5487E,0x3E7CB1,0xFFC329,0x58B368].forEach(function(c,i){
+    IB(.3,.85,.12,lm(c),x-.5+i*.34,1.35,2.0)})});
+  IS(.22,lm(0xF2C79B),1.85,1.75,2.15);IB(.5,.95,.3,B,1.85,1.05,2.15); /* 模特 */
+  break;
+ case "鞋店":
+  for(var r3=0;r3<3;r3++){IB(3.4,.08,.4,W,-.5,.55+r3*.55,1.9);
+   for(var c3=0;c3<5;c3++){IB(.42,.2,.24,lm([0xE5484D,0x3E7CB1,0xFFFFFF,0xFFC329,0x58B368][c3]),
+    -1.9+c3*.7,.72+r3*.55,1.95)}}
+  IB(1.2,.45,.6,B,1.6,.4,2.25);break;
+ case "珠宝店":
+  [-1.5,0,1.5].forEach(function(x){IB(1.15,.85,.6,BK,x,.6,2.1);
+   IB(1.05,.4,.5,lm(0xBFE4FF,0x6FB7FF),x,1.22,2.1);
+   IS(.13,lm(0x7FE3F5,0x2A9AB8),x,1.28,2.15,1,1.3,1)});
+  break;
+ case "数码店":
+  IB(3.2,.8,.7,W,-.3,.58,2.1);
+  [-1.5,-.8,-.1,.6].forEach(function(x){IB(.3,.55,.05,BK,x,1.3,2.15);
+   IB(.24,.45,.02,lm(0x3A66A8,0x6FB7FF),x,1.32,2.19)});
+  IB(1.3,.85,.08,BK,1.85,1.6,1.85);IB(1.15,.7,.03,lm(0x7FE3F5,0x2A9AB8),1.85,1.62,1.9);break;
+ case "餐厅":
+  tableSet(-1.7,2.2);tableSet(-.1,2.2);tableSet(1.5,2.2);
+  IS(.3,lm(0xD8DEE8,0x8A94A8),-.1,.95,2.2,1,.7,1);
+  IB(1.6,1.1,.4,WD,-1.4,1.6,1.8);break;
+ case "影院":
+  IB(.8,1.9,.5,lm(0x8E1F3C),-1.9,1.12,1.95); /* 爆米花机 */
+  IS(.3,lm(0xFFF3D6),-1.9,1.75,2.05);
+  IB(2.4,1.25,.08,BK,.6,1.75,1.72);IB(2.2,1.05,.03,lm(0xBFD8FF,0x6FB7FF),.6,1.75,1.78);
+  [-.6,.1,.8].forEach(function(x){IB(.55,.7,.5,lm(0x8E1F3C),x,.55,2.3)});break;
+ case "健身房":
+  IB(1.7,.18,.6,BK,-1.3,.35,2.15);IB(1.7,.14,.5,lm(0x2E3444),-1.3,.75,2.15).rotation.z=.18; /* 跑步机 */
+  [.6,1.3,2.0].forEach(function(x){var d2=IC(.3,.3,.18,BK,x,.45,2.1);d2.rotation.z=Math.PI/2});
+  IB(2.6,1.5,.06,lm(0xBFE4FF,0x6FB7FF),.4,1.7,1.72);break; /* 镜墙 */
+ case "游戏厅":
+  [-1.8,-.6,.6,1.8].forEach(function(x,i){
+   IB(.85,1.75,.65,lm([0x6B3E8E,0x1E6B8E,0x8E1F3C,0x1E6B46][i]),x,1.05,2.0);
+   IB(.62,.6,.05,lm(0x7FE3F5,0x2A9AB8),x,1.45,2.36);
+   IS(.09,lm(0xE5484D),x-.15,.95,2.38)});break;
+ case "酒店":
+  IB(2.6,1.05,.7,lm(0x2A3A5E),-.6,.7,2.05);IB(2.7,.1,.8,goldMat,-.6,1.27,2.05); /* 前台 */
+  [-1.6,-.6,.4].forEach(function(x){IS(.11,goldBright,x,2.0,1.8)});
+  IB(.55,.85,.4,lm(0x8E1F3C),1.7,.6,2.25);IC(.04,.04,.7,goldMat,1.7,1.35,2.25); /* 行李车 */
+  IB(1.5,.6,.35,lm(0x8E1F3C),1.55,.45,2.3);break;
+ case "商场":
+  [-1.6,0,1.6].forEach(function(x){IB(1.2,1.6,.4,W,x,1.0,1.9);
+   IB(1.0,.5,.05,lm(0xBFE4FF,0x6FB7FF),x,1.45,2.12)});
+  var esc=IB(1.1,.14,1.6,ST,.9,.75,2.25);esc.rotation.x=-.5; /* 扶梯 */
+  break;
+ case "银行":
+  [-1.9,-.65,.65,1.9].forEach(function(x){IC(.17,.2,2.45,lm(0xE8E2D2),x,1.35,2.62)});
+  bx(4.9,.34,.7,lm(0xE8E2D2),0,2.72,2.62);
+  IB(.75,1.5,.5,lm(0x547CB0),1.8,.92,2.0);IB(.5,.45,.04,lm(0x7FE3F5,0x2A9AB8),1.8,1.45,2.28); /* ATM */
+  tableSet(-1.4,2.3);break;
+ case "游乐园":
+  IB(1.1,1.6,.7,lm(0xE5487E),-1.7,.98,2.1);IB(1.3,.3,.85,goldMat,-1.7,1.92,2.1); /* 售票亭 */
+  [0xFFC329,0x7FE3F5,0xE5487E].forEach(function(c,i){
+   IS(.3,lm(c),1.3+i*.55,1.9+((i%2)*.3),2.3,1,1.2,1);
+   IC(.015,.015,.9,D,1.3+i*.55,1.15,2.3)}); /* 气球 */
+  tableSet(.2,2.35);break;
+ default: shelf(-1.8,[brand,0xFFD76A,0xFFFFFF,0x58B368]);tableSet(.8,2.3);
+ }
+ /* 外摆:遮阳伞桌椅+绿植+垃圾桶+立牌 */
+ var outdoor=new THREE.Group();g.add(outdoor);
+ function OB(w,h,d,mat,x,y,z){var m=box(w,h,d,mat,x,y,z);outdoor.add(m);return m}
+ function OC(rt,rb,h,mat,x,y,z){var m=cyl(rt,rb,h,mat,x,y,z);outdoor.add(m);return m}
+ function OS(r,mat,x,y,z,sx,sy,sz){var m=sph(r,mat,x,y,z,sx,sy,sz);outdoor.add(m);return m}
+ OC(.05,.05,1.9,D,-1.85,1.1,3.35);
+ var umb=OC(.08,1.05,.42,B,-1.85,2.15,3.35);umb.geometry=new THREE.ConeGeometry(1.05,.42,10);
+ OC(.44,.44,.06,W,-1.85,.82,3.35);OC(.05,.07,.78,D,-1.85,.42,3.35);
+ OB(.44,.52,.44,B,-2.5,.44,3.35);OB(.44,.52,.44,B,-1.2,.44,3.35);
+ [[2.55,3.1,1],[-2.6,2.9,.85]].forEach(function(q){
+  OC(.24*q[2],.3*q[2],.42*q[2],lm(0xB85C38),q[0],.36*q[2],q[1]);
+  OS(.42*q[2],GR,q[0],.88*q[2],q[1]);OS(.3*q[2],lm(0x58B368),q[0]+.24*q[2],1.08*q[2],q[1]+.08)});
+ OC(.22,.18,.55,lm(0x2E6B46),2.9,.45,2.55);OC(.24,.24,.07,D,2.9,.76,2.55); /* 垃圾桶 */
+ var board=OB(.72,1.0,.07,B,2.75,.68,3.45);board.rotation.y=-.3;
+ g.userData.interior=interior;g.userData.outdoor=outdoor;g.userData.glass=glass;
+ return g;
+}
+
 function buildShop(shop,rec){
  var i=shop.id%4,left=i<2;
  var g=new THREE.Group();
@@ -2018,6 +2216,7 @@ function buildShop(shop,rec){
  doorGlow.rotation.x=-Math.PI/2;doorGlow.position.set(0,.04,2.4);g.add(doorGlow);
  var shadow=blob(7.2,5.4,.9);shadow.position.z=.5;g.add(shadow);
  var landmark=buildLandmark(shop);g.add(landmark);
+ var detail=buildDetail(shop);g.add(detail);
  /* v21 经营可视化:产权金环/企业旗/状态灯/待售牌/数据图层环 */
  var ownerRing=new THREE.Mesh(new THREE.TorusGeometry(3.35,.11,8,44),
   new THREE.MeshBasicMaterial({color:0xFFD76A,transparent:true,opacity:.95}));
@@ -2038,7 +2237,7 @@ function buildShop(shop,rec){
  shop._3d={group:g,body:body,facadeMat:facadeMat,sideMat:sideMat,signMat:signMat,
   signGroup:signGroup,awning:awning,awnEdge:awnEdge,awnMat:awnMat,roofSlab:roofSlab,
   roofTrim:roofTrim,crown:crown,pips:pips,trimL:trimL,trimR:trimR,hit:hit,
-  doorGlow:doorGlow,landmark:landmark,ownerRing:ownerRing,layerRing:layerRing,flag:flag,flagPole:flagPole,
+  doorGlow:doorGlow,landmark:landmark,detail:detail,ownerRing:ownerRing,layerRing:layerRing,flag:flag,flagPole:flagPole,
   statusLight:statusLight,saleBoard:saleBoard,h:targetH(shop),targetH:targetH(shop),bounce:0,left:left};
  syncShop(shop);layoutShop(shop,0);
 }
@@ -2051,6 +2250,7 @@ function syncShop(shop){var b=shop._3d;if(!b)return;
  b.signMat.map=signTex(shop);b.signMat.needsUpdate=true;
  b.awnMat.map=awningTex(shop);b.awnMat.needsUpdate=true;
  b.awning.visible=b.awnEdge.visible=shop.owned;
+ if(b.detail){b.detail.userData.interior.visible=shop.owned;b.detail.userData.outdoor.visible=shop.owned}
  b.crown.visible=shop.maxed;
  b.doorGlow.visible=shop.owned;
  b.pips.forEach(function(p,i){p.visible=shop.level>i});
@@ -2251,7 +2451,7 @@ function initStreet(section){
  canvas.setAttribute("aria-label","真3D街道：点店铺买店或赚钱");
  street.insertBefore(canvas,street.firstChild);
  var badge=document.createElement("div");badge.className="v17badge";
- badge.textContent="等距商业城市 · v21";street.appendChild(badge);
+ badge.textContent="等距商业城市 · v22 精细建模";street.appendChild(badge);
  var rec={section:section,street:street,canvas:canvas,ctx:canvas.getContext("2d"),
   scene:new THREE.Scene(),districtIndex:di,hits:[],
   camera:new THREE.PerspectiveCamera(36,390/690,.1,520)};
@@ -2530,6 +2730,15 @@ Shop.prototype.upgrade=function(){var lv=this.level,ok=_up17.call(this);
 /* 已开局（shot 等模式在 v17 代码前已 startGame）：补建 3D */
 initAllStreets();
 
+/* v22 奶茶店特写镜头（截图用） */
+if(location.search.indexOf("shotclose")>-1){try{startGame();game.money=9999;
+ game.shops.forEach(function(s){if(!s.owned)s.buy()});
+ var _mt=game.shops.filter(function(s){return s.name==="奶茶店"})[0];
+ V17.camX=V17.camTargetX=_mt._3d.group.position.x;
+ V17.camZ=V17.camTargetZ=_mt._3d.group.position.z+19;
+ V17.camY=V17.camTargetY=24;
+ if(typeof ensureSys==="function"){var _se=ensureSys();_se.nextEvent=1e9;_se.nextVip=1e9;game.nextBurst=1e9}
+ updateHUD();window.scrollTo(0,0)}catch(e){}}
 /* ===== v19 connected city chips + camera transitions ===== */
 (function(){
 var flash=document.createElement("div");flash.id="goldFlash";document.body.appendChild(flash);
@@ -3197,6 +3406,11 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
   assert17("v21DetailClose",document.getElementById("v21Detail").hidden);
   var _y0=__v17.camTargetY;__v17.camTargetY=40;
   assert17("v21Zoom",__v17.camTargetY!==_y0);__v17.camTargetY=_y0;
+  assert17("v22DetailAll",game.shops.every(function(x){return x._3d.detail&&x._3d.detail.children.length>=8}));
+  assert17("v22DetailMeshes",game.shops.every(function(x){var n=0;x._3d.detail.traverse(function(o){if(o.isMesh)n++});return n>=35}));
+  assert17("v22MilkTeaInterior",(function(){var m=game.shops.filter(function(x){return x.name==="奶茶店"})[0];
+   return m&&m._3d.detail.userData.interior.children.length>=15&&m._3d.detail.userData.outdoor.children.length>=8})());
+  assert17("v22IndustryDistinct",new Set(game.shops.map(function(x){return x._3d.detail.name})).size===game.shops.length);
  }catch(e){steps17.push("v17exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+steps17.join(" | ");
  document.title=window.__testResult;
