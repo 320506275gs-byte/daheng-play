@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080f1c">
+<title>商路纵横</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070e19;
+  --gold:#e5bd73;
+  --bright:#ffe4a3;
+  --muted:#8296ac;
+  --line:rgba(157,181,207,.15);
+  --glass:rgba(17,30,46,.86);
+  --text:#e5edf5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{
+  background:#050b13;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-user-select:none;user-select:none;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;touch-action:none;position:relative;transition:transform .13s,filter .15s,background .2s}
+button:active:not(:disabled){transform:scale(.94);filter:brightness(1.35)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{cursor:default}
+svg{display:block}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#app{
+  width:100%;max-width:480px;height:100vh;height:100dvh;
+  margin:auto;position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;gap:12px;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(13px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 12% 2%,#14253b 0,transparent 42%),
+    radial-gradient(ellipse at 90% 85%,#102136 0,transparent 46%),
+    linear-gradient(160deg,#09121f,#070e19 68%,#0b1524);
+  box-shadow:0 0 70px #0008;
+}
+#app:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background-image:linear-gradient(90deg,#7898b605 1px,transparent 1px),linear-gradient(#7898b605 1px,transparent 1px);
+  background-size:24px 24px;
+}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:43px;height:48px;color:var(--gold);flex-shrink:0;filter:drop-shadow(0 2px 8px #dca9572a)}
+h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:700;letter-spacing:4px;line-height:1.2;color:#f5d89d;margin:0;white-space:nowrap}
+.subtitle{margin-top:5px;font-size:11px;letter-spacing:1.3px;color:#8da1b7;white-space:nowrap}
+.header-actions{display:flex;gap:7px;align-items:center}
+.sound{width:30px;height:36px;display:grid;place-items:center;color:#91a5bd}
+.sound .icon{width:19px;height:19px}
+#daily{
+  padding:9px 10px;display:flex;align-items:center;gap:5px;border:1px solid #d5ac6342;
+  background:linear-gradient(130deg,#d9af6716,#d9af6706);border-radius:8px;
+  color:#e4c487;font-size:12px;white-space:nowrap;letter-spacing:.5px;
+}
+#daily .icon{width:16px;height:16px}
+#daily.done:after{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:#71d3b1;box-shadow:0 0 9px #71d3b1}
+.glass{
+  background:linear-gradient(125deg,#17283bc9,#0e1a2cde);
+  border:1px solid var(--line);border-radius:14px;
+  box-shadow:inset 0 1px #ffffff04,0 6px 20px #0002;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.hud{display:grid;grid-template-columns:1fr .85fr 1fr 1.15fr;padding:13px 0 12px;flex-shrink:0}
+.stat{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px}
+.stat+.stat:before{content:"";height:30px;width:1px;position:absolute;left:0;top:50%;transform:translateY(-50%);background:linear-gradient(transparent,#8eacc83b,transparent)}
+.stat-label{font-size:11px;color:#899db5;letter-spacing:1.5px}
+.stat-value{color:#e6edf5;font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:25px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-value small{font-size:13px;color:#8ba0b6;margin-left:2px}
+.stat:first-child .stat-value,.stat:last-child .stat-value{color:var(--bright)}
+.stat:last-child .stat-value{font-size:21px}
+#levelValue.daily-value{font-family:inherit;font-size:17px}
+.map{
+  position:relative;flex:1;min-height:0;overflow:hidden;border-radius:16px;
+  background:radial-gradient(ellipse at 53% 48%,#142a3d 0%,#0d1d2e 59%,#0b1727 100%);
+  border:1px solid #758fa733;
+  box-shadow:inset 0 0 45px #0209168c,0 8px 26px #0002;
+  display:flex;flex-direction:column;
+}
+.map-grid{
+  position:absolute;inset:0;opacity:.76;pointer-events:none;
+  background-image:
+    linear-gradient(#8bb2d00a 1px,transparent 1px),
+    linear-gradient(90deg,#8bb2d00a 1px,transparent 1px),
+    linear-gradient(#8bb2d00b 1px,transparent 1px),
+    linear-gradient(90deg,#8bb2d00b 1px,transparent 1px);
+  background-size:25px 25px,25px 25px,100px 100px,100px 100px;
+  background-position:center;
+}
+.map:before,.map:after{content:"";position:absolute;pointer-events:none;z-index:1;opacity:.35}
+.map:before{inset:6px 10px;background:repeating-linear-gradient(90deg,#8ba8c0 0 1px,transparent 1px 9px) top/100% 4px no-repeat,repeating-linear-gradient(90deg,#8ba8c0 0 1px,transparent 1px 9px) bottom/100% 4px no-repeat}
+.map:after{inset:10px 6px;background:repeating-linear-gradient(#8ba8c0 0 1px,transparent 1px 9px) left/4px 100% no-repeat,repeating-linear-gradient(#8ba8c0 0 1px,transparent 1px 9px) right/4px 100% no-repeat}
+.map-top{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 0;position:relative;flex-shrink:0;height:39px;pointer-events:none}
+.map-code{font-family:monospace;font-size:9px;letter-spacing:1.6px;color:#6d849d;display:flex;align-items:center;gap:7px}
+.map-code:before{content:"";display:block;width:4px;height:4px;transform:rotate(45deg);background:#d8b576;box-shadow:0 0 8px #e6be76}
+.timer{display:flex;gap:5px;align-items:center;color:#8ca3ba;font:11px monospace;letter-spacing:1px;margin-right:44px}
+.timer .icon{width:13px;height:13px}
+.compass{position:absolute;right:13px;top:12px;width:43px;height:48px;opacity:.74}
+#board{position:relative;flex:1;min-height:0;width:100%;display:block;touch-action:none;overflow:visible;z-index:2;cursor:crosshair}
+.map-bottom{position:relative;flex-shrink:0;padding:0 18px 15px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:10px}
+.legend{display:flex;align-items:center;gap:13px;font-size:10px;letter-spacing:.7px;color:#8096ad;white-space:nowrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border:1px solid #7894af;border-radius:50%;background:#172d43}
+.dot.gold{background:#e8c17a;border-color:#ffe6ad;box-shadow:0 0 7px #e6bf7399}
+.map-scale{font:9px monospace;color:#7189a2;display:flex;align-items:center;gap:6px}
+.scale-line{height:5px;width:36px;border:solid #7189a2;border-width:0 1px 1px;position:relative}
+.scale-line:before{content:"";position:absolute;height:4px;width:1px;bottom:0;left:50%;background:#7189a2}
+.road{stroke:#64819c;stroke-opacity:.53;stroke-width:1.35;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
+.road.available{stroke:#9bbbd1;stroke-opacity:.76;stroke-width:1.65}
+.route-glow{stroke:#e5b55d;stroke-width:8;opacity:.22;filter:url(#routeBlur);stroke-linecap:round;fill:none}
+.route{stroke:#f2c77c;stroke-width:3.1;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 3px #f4c57270)}
+.route.fresh,.route-glow.fresh{stroke-dasharray:1;stroke-dashoffset:1;animation:drawLine .24s cubic-bezier(.15,.7,.25,1) forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.node{cursor:pointer;pointer-events:all}
+.node .outer{fill:#11273a;stroke:#6687a5;stroke-width:1.3}
+.node .inner{fill:#82a8c8;stroke:#c0d8e9;stroke-width:.7}
+.node .halo{opacity:.13;fill:url(#blueGlow)}
+.node .label{font-size:12.5px;font-weight:500;letter-spacing:1.5px;fill:#b5cbe0;text-anchor:middle;paint-order:stroke;stroke:#0e1f31;stroke-width:3.5px;stroke-linejoin:round}
+.node .coord{font-family:monospace;fill:#718ba5;font-size:8.2px;letter-spacing:.05px;text-anchor:middle;paint-order:stroke;stroke:#0e1f31;stroke-width:2.5px}
+.node.available .outer{stroke:#b3cde0}
+.node.available .halo{opacity:.42}
+.node.visited .outer{stroke:#d9ae61;fill:#382f24;stroke-width:1.6}
+.node.visited .inner{fill:#f4cd80;stroke:#fff0c1}
+.node.visited .halo{fill:url(#goldGlow);opacity:.7}
+.node.visited .label{fill:#f0d39a}
+.node.visited .coord{fill:#a88f65}
+.node.current .outer{stroke:#ffdb91;stroke-width:2}
+.node.current .inner{fill:#ffedbb}
+.node.current .halo{opacity:1}
+.node.current .label{fill:#ffe6aa;font-weight:700}
+.node .pulse{fill:none;stroke:#e9be70;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.8);opacity:.9}85%,100%{transform:scale(1.8);opacity:0}}
+.node.hinted .outer{stroke:#a8ffdf;stroke-width:2.3;fill:#173c38}
+.node.hinted .inner{fill:#a4f6d5;stroke:#ddfff2}
+.node.hinted .label{fill:#b5ffe4}
+.node.hinted .pulse{stroke:#8ef7cd;animation-duration:1.4s}
+.node .start-tag{fill:#e2b974;font-size:9px;text-anchor:middle;letter-spacing:1px;paint-order:stroke;stroke:#0c1c2b;stroke-width:3px}
+#preview{stroke:#f6cb80;stroke-width:2;stroke-dasharray:5 5;stroke-linecap:round;opacity:.78;pointer-events:none}
+.status{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 4px;flex-shrink:0}
+.status-symbol{color:#cfad71;width:18px;height:18px;flex-shrink:0}
+#message{font-size:12px;color:#a6b9cd;line-height:1.5;flex:1;letter-spacing:.2px}
+#message.warning{color:#e6b778}
+#message.success{color:#9de1c7}
+#territory{display:flex;align-items:center;gap:5px;color:#b29c73;font-size:10px;white-space:nowrap}
+#territory .icon{width:15px;height:15px}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;flex-shrink:0}
+.control{
+  background:linear-gradient(155deg,#1c2c41,#111e30);
+  border:1px solid #8199b42b;border-radius:13px;min-height:72px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;
+  color:#b9c9dc;box-shadow:inset 0 1px #ffffff05,0 4px 10px #0002;
+  font-size:12px;letter-spacing:2px;
+}
+.control .icon{width:23px;height:23px}
+.control.primary{background:linear-gradient(150deg,#453a2b,#25271f);border-color:#d5a85665;color:#f4d396}
+.control:disabled{opacity:.48}
+.badge{position:absolute;right:8px;top:7px;font:10px/16px sans-serif;min-width:16px;height:16px;border:1px solid #dab16c4a;border-radius:9px;color:#e2c283;background:#342e26;letter-spacing:0;padding:0 3px;display:grid;place-items:center}
+.badge .icon{width:10px;height:10px}
+.footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;color:#51667e;font:9px monospace;letter-spacing:2px;height:10px}
+.footer:before,.footer:after{content:"";height:1px;width:28px;background:#546b803b}
+#overlay{
+  position:absolute;inset:0;z-index:20;background:#030914ba;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  animation:fadeIn .2s ease;
+}
+#overlay[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.panel{
+  width:100%;max-width:380px;max-height:100%;display:flex;flex-direction:column;
+  border-radius:21px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0,#223548,#101d2e 58%,#0e1929);
+  border:1px solid #bca17155;box-shadow:0 24px 80px #0009,inset 0 1px #ffffff0a;
+  animation:panelIn .28s cubic-bezier(.18,.8,.25,1);
+}
+@keyframes panelIn{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:none}}
+.panel:before{content:"";position:absolute;top:0;left:17%;width:66%;height:1px;background:linear-gradient(90deg,transparent,#f3d18c,transparent)}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;flex-shrink:0}
+.panel-title{font-family:"Songti SC","SimSun",serif;font-size:23px;font-weight:bold;letter-spacing:3px;color:#f1d49a}
+.close{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:#96aac0}
+.close .icon{width:17px;height:17px}
+.panel-content{padding:0 21px 23px;text-align:center;min-height:0;overflow:hidden}
+.panel-content p{font-size:13px;color:#99aec4;line-height:1.8;margin:10px 0}
+.panel-content h2{font-size:28px;letter-spacing:5px;color:#f1d49a;margin:13px 0 7px;font-family:"Songti SC","SimSun",serif}
+.panel-sub{font-size:11px;color:#8ba2b9;letter-spacing:2px;margin-top:3px}
+.action{min-height:47px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:15px;letter-spacing:2px;background:#17283b;border:1px solid #889fb63b;color:#c1d0df;margin-top:11px}
+.action.gold{background:linear-gradient(115deg,#e7c384,#f2d89e 50%,#d7ad65);border:1px solid #ffe6aa;color:#372917;font-weight:600;box-shadow:0 5px 20px #d3a75a20}
+.action:disabled{opacity:.45}
+.action .icon{width:18px;height:18px}
+.action-row{display:flex;gap:10px}
+.level-meta{display:flex;justify-content:space-between;color:#91a8c0;font-size:12px;padding:0 21px 15px;flex-shrink:0}
+.level-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:3px 19px 18px;
+  overflow-y:auto;min-height:0;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#556b83 transparent;touch-action:pan-y;
+}
+.level-grid button{touch-action:pan-y}
+.level-cell{position:relative;min-height:51px;border-radius:9px;border:1px solid #7996b133;background:#15273b;color:#c6d6e8;font:19px Georgia,serif;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.level-cell.locked{background:#0d1928;color:#496079;border-color:#7188a312}
+.level-cell.locked .icon{width:12px;height:12px}
+.level-cell.selected{border-color:#e4c184;color:#f6d599;background:#342e27;box-shadow:inset 0 0 15px #e5b96d0c}
+.level-cell.cleared{color:#e7c98f}
+.mini-stars{height:10px;display:flex;gap:1px}
+.mini-stars svg{width:10px;height:10px}
+.star-on{fill:#efc677;stroke:#ffe2a3;stroke-width:.7}
+.star-off{fill:#304359;stroke:#61748b;stroke-width:.7}
+.stars{display:flex;align-items:center;justify-content:center;gap:13px;margin:17px 0 22px}
+.stars svg{width:48px;height:48px;filter:drop-shadow(0 2px 9px #d6ab5133);animation:starIn .55s both cubic-bezier(.18,.83,.3,1.4)}
+.stars svg:nth-child(2){width:63px;height:63px;animation-delay:.12s}
+.stars svg:nth-child(3){animation-delay:.24s}
+@keyframes starIn{from{opacity:0;transform:scale(.2) rotate(-25deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px 0 16px}
+.result-stats div{display:flex;flex-direction:column;gap:6px}
+.result-stats div+div{border-left:1px solid var(--line)}
+.result-stats b{font:23px Georgia,serif;color:#f2d298}
+.result-stats span{color:#8299b2;font-size:11px;letter-spacing:1px}
+.progress-box{margin:18px 0;text-align:left}
+.progress-info{display:flex;justify-content:space-between;align-items:center;color:#bdcddd;font-size:12px}
+.progress-info strong{color:#e0bb76;font-weight:500}
+.progress-track{margin-top:9px;height:5px;border-radius:5px;overflow:hidden;background:#2a3a4d}
+.progress-track i{height:100%;display:block;border-radius:5px;background:linear-gradient(90deg,#bd8d46,#ffdc94);box-shadow:0 0 12px #e3b76480}
+.progress-caption{margin-top:8px;color:#7e96b0;font-size:11px}
+.reward-icon{margin:15px auto 10px;width:73px;height:73px;border:1px solid #d8b66d40;border-radius:50%;display:grid;place-items:center;color:#ebc77f;background:#d6ab580b}
+.reward-icon .icon{width:35px;height:35px}
+#countdown{font:45px Georgia,serif;color:#f4d592;margin:18px 0}
+.ad-note{font-size:11px!important;color:#6f879f!important}
+#toast{position:absolute;left:50%;bottom:122px;transform:translate(-50%,8px);padding:11px 17px;border-radius:10px;color:#e7d6ac;background:#172536f5;border:1px solid #bd9e6544;box-shadow:0 7px 25px #0005;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;z-index:50;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.share-text{width:100%;min-height:100px;border-radius:10px;border:1px solid #6f899e40;background:#091525;color:#decb9f;font-size:14px;line-height:1.7;padding:12px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+@media(min-height:850px){#app{gap:15px;padding-top:calc(22px + env(safe-area-inset-top))}.control{min-height:78px}.hud{padding:16px 0}}
+@media(max-height:720px){
+  #app{gap:8px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  .logo{width:37px;height:41px}h1{font-size:24px}.subtitle{font-size:10px;margin-top:3px}
+  .hud{padding:10px 0}.stat{gap:3px}.stat-value{font-size:22px;line-height:23px}
+  .control{min-height:62px;gap:5px}.control .icon{width:21px;height:21px}
+  .status{min-height:28px}.footer{display:none}.map-top{height:33px;padding-top:12px}
+  .map-bottom{padding-bottom:13px}.compass{width:36px;height:42px}
+}
+@media(max-height:590px){
+  #app{gap:6px;padding-top:7px;padding-bottom:7px}
+  h1{font-size:21px}.subtitle{display:none}.logo{height:34px;width:30px}
+  .hud{padding:7px 0}.stat-label{font-size:10px}.stat-value{font-size:19px;line-height:20px}
+  .control{min-height:51px;gap:3px;font-size:11px}
+  .control .icon{width:19px;height:19px}.badge{top:4px;right:5px}
+  .map-top{height:25px;padding-top:9px}.map-bottom{padding-bottom:10px}
+  .status{min-height:22px}#message{font-size:11px}
+  .panel-header{padding:12px 16px}.panel-content{padding-bottom:15px}
+  .stars{margin:8px 0}.stars svg{width:35px;height:35px}.stars svg:nth-child(2){width:46px;height:46px}
+  .panel-content h2{font-size:23px;margin:6px 0}.result-stats{padding:10px 0;margin:8px 0}
+  .progress-box{margin:10px 0}.action{min-height:40px;margin-top:8px}
+}
+@media(max-width:355px){
+  #app{padding-left:11px;padding-right:11px}
+  .brand{gap:6px}.logo{width:34px}h1{font-size:23px;letter-spacing:3px}.subtitle{letter-spacing:.5px}
+  .header-actions{gap:3px}#daily{font-size:11px;padding:8px}
+  .controls{gap:7px}.stat-label{letter-spacing:1px}.legend{gap:8px}
+  #territory{font-size:9px}.status{gap:6px}
+  #overlay{padding:14px}.level-grid{gap:6px;padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M3.5 10A8.5 8.5 0 1 1 5 18M3.5 4v6h6"/></symbol>
+<symbol id="i-hint" viewBox="0 0 24 24"><path d="M8 16c0-3-3-3.5-3-8a7 7 0 0 1 14 0c0 4.5-3 5-3 8M8 17h8M9 20h6M11 23h2M12 16V9m-3 1 3 2 3-2"/></symbol>
+<symbol id="i-levels" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-daily" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12zM12 11v5m0-9v.5"/></symbol>
+<symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10h14v11M3 10l9-7 9 7M10 21v-6h4v6M12 3V1M8 12h.1M16 12h.1"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H3v2a5 5 0 0 0 5 5m10-7h3v2a5 5 0 0 1-5 5M12 14v5M7 21h10M9 19h6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 1.8 3.1 6.4 7.1 1-5.1 5 1.2 7.1-6.3-3.4-6.3 3.4 1.2-7.1-5.1-5 7.1-1z"/></symbol>
+</defs>
+</svg>
+
+<main id="app">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 46 50" fill="none" aria-hidden="true">
+        <path d="M23 2 43 14v22L23 48 3 36V14Z" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M23 7 38.5 16v18L23 43 7.5 34V16Z" stroke="currentColor" stroke-width=".7" opacity=".45"/>
+        <path d="M12 31 16 19 24 29 34 17M12 31l12-2 10 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#132336" stroke="#f1ce8b" stroke-width="1.5"><circle cx="12" cy="31" r="2.5"/><circle cx="16" cy="19" r="2.5"/><circle cx="24" cy="29" r="2.5"/><circle cx="34" cy="17" r="2.5"/><circle cx="34" cy="35" r="2.5"/></g>
+        <path d="m23 10 1.2 3.5L28 15l-3.8 1.4L23 20l-1.3-3.6L18 15l3.7-1.5Z" fill="#efd094"/>
+      </svg>
+      <div><h1>商路纵横</h1><div class="subtitle">一笔连通商路，点亮16城</div></div>
+    </div>
+    <div class="header-actions">
+      <button id="sound" class="sound" aria-label="关闭音效"><svg class="icon"><use href="#i-sound"/></svg></button>
+      <button id="daily"><svg class="icon"><use href="#i-daily"/></svg><span>每日挑战</span></button>
+    </div>
+  </header>
+
+  <section class="hud glass" aria-label="关卡状态">
+    <div class="stat"><span class="stat-label">关卡</span><strong class="stat-value" id="levelValue">01</strong></div>
+    <div class="stat"><span class="stat-label">步数</span><strong class="stat-value" id="stepValue">0</strong></div>
+    <div class="stat"><span class="stat-label">已连城市</span><strong class="stat-value" id="cityValue">1<small>/5</small></strong></div>
+    <div class="stat"><span class="stat-label">版图点亮</span><strong class="stat-value" id="progressValue">0%</strong></div>
+  </section>
+
+  <section class="map" aria-label="商路地图">
+    <div class="map-grid"></div>
+    <div class="map-top">
+      <div class="map-code" id="mapCode">TRADE ATLAS · 001</div>
+      <div class="timer"><svg class="icon"><use href="#i-clock"/></svg><span id="timer">00:00</span></div>
+      <svg class="compass" viewBox="0 0 52 60" aria-hidden="true">
+        <text x="26" y="8" fill="#d5b67e" font-size="9" text-anchor="middle" font-family="Georgia">N</text>
+        <circle cx="26" cy="34" r="19" stroke="#8da7bd" stroke-width=".65" fill="none" opacity=".6"/>
+        <circle cx="26" cy="34" r="15" stroke="#8da7bd" stroke-width=".6" stroke-dasharray="1 3" fill="none"/>
+        <path d="M26 11v46M3 34h46M12 20l28 28M40 20 12 48" stroke="#8da7bd" stroke-width=".65" opacity=".65"/>
+        <path d="M26 13 31 34 26 31 21 34Z" fill="#f3d18d"/>
+        <path d="M26 55 31 34 26 37 21 34Z" fill="#547086" stroke="#a9bfd2" stroke-width=".6"/>
+        <path d="M5 34 26 30 47 34 26 38Z" stroke="#97acc0" stroke-width=".7" fill="#22364a"/>
+        <circle cx="26" cy="34" r="2.1" fill="#eaca8c"/>
+      </svg>
+    </div>
+    <svg id="board" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="点击或拖动画出商路">
+      <defs>
+        <radialGradient id="goldGlow"><stop stop-color="#f8ce78" stop-opacity=".85"/><stop offset=".35" stop-color="#ecb951" stop-opacity=".35"/><stop offset="1" stop-color="#ecb951" stop-opacity="0"/></radialGradient>
+        <radialGradient id="blueGlow"><stop stop-color="#91d2ff" stop-opacity=".8"/><stop offset="1" stop-color="#6cbbff" stop-opacity="0"/></radialGradient>
+        <filter id="routeBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <g id="terrain" fill="none" stroke="#759cb7" stroke-width=".8" opacity=".085" pointer-events="none">
+        <path d="M-15 58Q38 8 85 43T182 50Q224 28 258 54T375 37"/>
+        <path d="M-15 68Q38 18 85 53T182 60Q224 38 258 64T375 47"/>
+        <path d="M-15 78Q38 28 85 63T182 70Q224 48 258 74T375 57"/>
+        <path d="M-20 312Q10 283 35 314T100 335Q140 300 181 335T270 340Q337 298 379 340"/>
+        <path d="M-20 323Q10 294 35 325T100 346Q140 311 181 346T270 351Q337 309 379 351"/>
+        <path d="M-20 334Q10 305 35 336T100 357Q140 322 181 357T270 362Q337 320 379 362"/>
+        <circle cx="45" cy="204" r="83" stroke-dasharray="3 7"/>
+        <circle cx="308" cy="171" r="111" stroke-dasharray="2 8"/>
+      </g>
+      <g id="roads"></g>
+      <g id="routes" pointer-events="none"></g>
+      <line id="preview" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>
+      <g id="nodes"></g>
+    </svg>
+    <div class="map-bottom">
+      <div class="legend"><span><i class="dot gold"></i>已连通</span><span><i class="dot"></i>待连通</span></div>
+      <div class="map-scale"><i class="scale-line"></i>100 km</div>
+    </div>
+  </section>
+
+  <div class="status">
+    <svg class="icon status-symbol"><use href="#i-info"/></svg>
+    <div id="message" aria-live="polite">从金色起点出发，连接相邻城市</div>
+    <button id="territory" aria-label="查看版图进度"><svg class="icon"><use href="#i-city"/></svg><span id="territoryValue">0/16 城</span></button>
+  </div>
+
+  <nav class="controls" aria-label="游戏操作">
+    <button class="control" id="undo"><svg class="icon"><use href="#i-undo"/></svg><span>撤销</span><i class="badge" id="undoBadge">3</i></button>
+    <button class="control" id="restart"><svg class="icon"><use href="#i-restart"/></svg><span>重开</span></button>
+    <button class="control primary" id="hint"><svg class="icon"><use href="#i-hint"/></svg><span>提示</span><i class="badge" id="hintBadge">3</i></button>
+    <button class="control" id="levels"><svg class="icon"><use href="#i-levels"/></svg><span>选关</span></button>
+  </nav>
+  <div class="footer">THE MERCHANT ATLAS</div>
+  <div id="overlay" hidden><section class="panel" id="panel" role="dialog" aria-modal="true" aria-label="游戏面板"></section></div>
+  <canvas id="particles"></canvas>
+  <div id="toast" role="status"></div>
+</main>
+
+<script>
+"use strict";
+
+/* ---------- 可独立测试的关卡生成器与求解器 ---------- */
+const CITY_NAMES = Object.freeze([
+  "临渊","望海","栖凤","定远","长乐","归云","听澜","昭明",
+  "沧澜","锦官","云梦","星野","寒山","暖阳","朔方","江南"
+]);
+
+function seededRandom(seed){
+  const str=String(seed);
+  let state=2166136261;
+  for(let i=0;i<str.length;i++){
+    state^=str.charCodeAt(i);
+    state=Math.imul(state,16777619);
+  }
+  return function(){
+    state=(state+0x6D2B79F5)|0;
+    let v=state;
+    v=Math.imul(v^(v>>>15),v|1);
+    v^=v+Math.imul(v^(v>>>7),v|61);
+    return ((v^(v>>>14))>>>0)/4294967296;
+  };
+}
+
+function shuffled(items,random){
+  const result=items.slice();
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+}
+
+function distance(a,b){
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function pointSegmentDistance(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y;
+  const len=dx*dx+dy*dy;
+  if(!len)return distance(p,a);
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len));
+  return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
+}
+
+function segmentsCross(a,b,c,d){
+  if(a===c||a===d||b===c||b===d)return false;
+  const cross=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
+  return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0;
+}
+
+function generateLevel(seed,nodeCount){
+  const n=Number(nodeCount);
+  if(!Number.isInteger(n)||n<1||n>CITY_NAMES.length){
+    throw new RangeError("nodeCount 必须是 1 至 16 的整数");
+  }
+  const random=seededRandom(seed);
+  const names=shuffled(CITY_NAMES,random);
+  let points=[];
+  const minSpace=n<=6?105:n<=9?88:n<=12?76:65;
+
+  // 随机采样与最小间距约束；极端情况下使用带随机扰动的网格。
+  for(let attempt=0;attempt<24;attempt++){
+    points=[];
+    for(let i=0;i<n;i++){
+      let best=null,bestScore=-1;
+      for(let k=0;k<65;k++){
+        const p={x:Math.round(39+random()*282),y:Math.round(33+random()*340)};
+        const nearest=points.length?Math.min(...points.map(q=>distance(p,q))):200;
+        if(nearest<minSpace)continue;
+        const score=Math.min(nearest,150)*(.65+.35*random());
+        if(score>bestScore){best=p;bestScore=score;}
+      }
+      if(!best)break;
+      points.push(best);
+    }
+    if(points.length===n)break;
+  }
+  if(points.length<n){
+    const grid=[];
+    for(let row=0;row<4;row++){
+      for(let col=0;col<4;col++){
+        grid.push({
+          x:Math.round(45+col*90+(random()-.5)*12),
+          y:Math.round(42+row*108+(random()-.5)*16)
+        });
+      }
+    }
+    points=shuffled(grid,random).slice(0,n);
+  }
+  const nodes=points.map((p,id)=>({id,x:p.x,y:p.y,name:names[id]}));
+
+  // 先生成随机的覆盖路径，再消除交叉，最后添加非必经道路。
+  const solution=[Math.floor(random()*n)];
+  const remaining=new Set(nodes.map(p=>p.id));
+  remaining.delete(solution[0]);
+  while(remaining.size){
+    const current=nodes[solution[solution.length-1]];
+    const choices=[...remaining].map(id=>({
+      id,score:distance(current,nodes[id])*(.72+random()*.7)
+    })).sort((a,b)=>a.score-b.score);
+    solution.push(choices[0].id);
+    remaining.delete(choices[0].id);
+  }
+  for(let pass=0;pass<n*n;pass++){
+    let changed=false;
+    outer:for(let i=0;i<n-1;i++){
+      for(let j=i+2;j<n-1;j++){
+        if(segmentsCross(nodes[solution[i]],nodes[solution[i+1]],nodes[solution[j]],nodes[solution[j+1]])){
+          const reverse=solution.slice(i+1,j+1).reverse();
+          solution.splice(i+1,reverse.length,...reverse);
+          changed=true;
+          break outer;
+        }
+      }
+    }
+    if(!changed)break;
+  }
+  if(random()<.5)solution.reverse();
+  const edges=[],keys=new Set(),degree=Array(n).fill(0);
+  const key=(a,b)=>Math.min(a,b)+":"+Math.max(a,b);
+  function add(a,b){
+    if(a===b||keys.has(key(a,b)))return;
+    edges.push([a,b]);
+    keys.add(key(a,b));
+    degree[a]++;degree[b]++;
+  }
+  for(let i=1;i<n;i++)add(solution[i-1],solution[i]);
+
+  const candidates=[];
+  for(let a=0;a<n;a++){
+    for(let b=a+1;b<n;b++){
+      if(keys.has(key(a,b)))continue;
+      const clearance=nodes.every(p=>p.id===a||p.id===b||pointSegmentDistance(p,nodes[a],nodes[b])>23);
+      if(!clearance)continue;
+      candidates.push({
+        a,b,score:distance(nodes[a],nodes[b])*(.72+random()*.55)
+      });
+    }
+  }
+  candidates.sort((a,b)=>a.score-b.score);
+  const target=Math.min(n*(n-1)/2,n-1+Math.max(1,Math.floor(n*.68)));
+  for(const candidate of candidates){
+    if(edges.length>=target)break;
+    const {a,b}=candidate;
+    if(degree[a]>=4||degree[b]>=4)continue;
+    if(edges.some(([c,d])=>segmentsCross(nodes[a],nodes[b],nodes[c],nodes[d])))continue;
+    add(a,b);
+  }
+  if(edges.length<n&&candidates.length){
+    for(const {a,b} of candidates){
+      if(edges.length>=n)break;
+      add(a,b);
+    }
+  }
+  return {nodes,edges,solution};
+}
+
+function solve(level,path){
+  if(!level||!Array.isArray(level.nodes)||!Array.isArray(level.edges)||!Array.isArray(path))return null;
+  const ids=level.nodes.map(n=>n.id),n=ids.length;
+  if(!n)return path.length?null:[];
+  const index=new Map(ids.map((id,i)=>[id,i]));
+  if(index.size!==n)return null;
+  const adj=Array.from({length:n},()=>new Set());
+  for(const edge of level.edges){
+    if(!Array.isArray(edge)||edge.length<2)return null;
+    const a=index.get(edge[0]),b=index.get(edge[1]);
+    if(a===undefined||b===undefined)return null;
+    if(a!==b){adj[a].add(b);adj[b].add(a);}
+  }
+  const route=path.length?path.slice():[level.solution?.[0]??ids[0]];
+  if(route.length>n)return null;
+  const used=new Set();
+  for(let i=0;i<route.length;i++){
+    const current=index.get(route[i]);
+    if(current===undefined||used.has(current))return null;
+    if(i&&!adj[index.get(route[i-1])].has(current))return null;
+    used.add(current);
+  }
+  const memo=new Set();
+  const availableDegree=i=>{
+    let count=0;
+    for(const j of adj[i])if(!used.has(j))count++;
+    return count;
+  };
+  function dfs(current){
+    if(route.length===n)return true;
+    const state=current+"|"+[...used].sort((a,b)=>a-b).join(",");
+    if(memo.has(state))return false;
+    // 检查剩余未访问节点是否仍可从当前端点到达。
+    const reachable=new Set([current]),queue=[current];
+    for(let i=0;i<queue.length;i++){
+      for(const v of adj[queue[i]]){
+        if(!used.has(v)&&!reachable.has(v)){
+          reachable.add(v);queue.push(v);
+        }
+      }
+    }
+    if(reachable.size!==n-used.size+1){
+      memo.add(state);return false;
+    }
+    const next=[...adj[current]].filter(v=>!used.has(v));
+    next.sort((a,b)=>availableDegree(a)-availableDegree(b));
+    for(const v of next){
+      used.add(v);route.push(ids[v]);
+      if(dfs(v))return true;
+      used.delete(v);route.pop();
+    }
+    memo.add(state);
+    return false;
+  }
+  return dfs(index.get(route[route.length-1]))?route.slice():null;
+}
+window.__gameLogic=Object.freeze({generateLevel,solve});
+
+/* ---------- 存档与通用工具 ---------- */
+const $=id=>document.getElementById(id);
+const SVG_NS="http://www.w3.org/2000/svg";
+const STORE_KEY="merchant_atlas_save_v1";
+const pad=(n,len=2)=>String(n).padStart(len,"0");
+const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))?Math.floor(Number(v)):min));
+const starSVG=on=>`<svg viewBox="0 0 24 24" class="${on?"star-on":"star-off"}" aria-hidden="true"><use href="#i-star"/></svg>`;
+function starRow(stars,mini=false){
+  return `<div class="${mini?"mini-stars":"stars"}" aria-label="${stars}星">${[1,2,3].map(i=>starSVG(i<=stars)).join("")}</div>`;
+}
+function localDate(){
+  const d=new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function formatTime(seconds){
+  const s=Math.max(0,Math.floor(seconds));
+  return `${pad(Math.floor(s/60))}:${pad(s%60)}`;
+}
+function readSave(){
+  let data={};
+  try{data=JSON.parse(localStorage.getItem(STORE_KEY)||"{}")||{};}catch(e){}
+  const stars=Array.from({length:100},(_,i)=>clamp(data.stars?.[i]??0,0,3));
+  const daily={};
+  if(data.daily&&typeof data.daily==="object"){
+    for(const [date,value] of Object.entries(data.daily)){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number(value)>0)daily[date]=clamp(value,1,3);
+    }
+  }
+  let unlocked=clamp(data.unlocked??1,1,100);
+  stars.forEach((s,i)=>{if(s)unlocked=Math.max(unlocked,Math.min(100,i+2));});
+  return {
+    unlocked,stars,daily,
+    current:clamp(data.current??unlocked,1,unlocked),
+    hints:clamp(data.hints??3,0,999),
+    undos:clamp(data.undos??3,0,999),
+    sound:data.sound!==false,
+    litCities:0
+  };
+}
+const save=readSave();
+function territoryProgress(){
+  const completed=save.stars.filter(Boolean).length+Object.keys(save.daily).length;
+  const points=Math.min(256,completed);
+  const lit=Math.floor(points/16);
+  const percent=Math.round(points/256*1000)/10;
+  return {completed,points,lit,percent,partial:points%16};
+}
+function writeSave(){
+  save.litCities=territoryProgress().lit;
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(save));}catch(e){}
+}
+function createSVG(tag,attributes={},text){
+  const el=document.createElementNS(SVG_NS,tag);
+  for(const [key,value] of Object.entries(attributes))el.setAttribute(key,String(value));
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+let toastTimeout;
+function toast(message){
+  clearTimeout(toastTimeout);
+  $("toast").textContent=message;
+  $("toast").classList.add("show");
+  toastTimeout=setTimeout(()=>$("toast").classList.remove("show"),2100);
+}
+function setMessage(text,type=""){
+  $("message").textContent=text;
+  $("message").className=type;
+}
+
+/* ---------- WebAudio 原创交互音效 ---------- */
+let audioContext=null;
+function initAudio(){
+  if(!save.sound)return;
+  try{
+    if(!audioContext){
+      const Audio=window.AudioContext||window.webkitAudioContext;
+      if(Audio)audioContext=new Audio();
+    }
+    if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});
+  }catch(e){}
+}
+function tone(frequency,duration=.13,delay=0,volume=.04,type="sine"){
+  if(!save.sound||!audioContext)return;
+  try{
+    const t=audioContext.currentTime+delay;
+    const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+    oscillator.type=type;
+    oscillator.frequency.setValueAtTime(frequency,t);
+    oscillator.frequency.exponentialRampToValueAtTime(frequency*.995,t+duration);
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(volume,t+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    oscillator.connect(gain);gain.connect(audioContext.destination);
+    oscillator.start(t);oscillator.stop(t+duration+.02);
+    oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
+  }catch(e){}
+}
+function clickSound(){tone(480,.065,0,.025,"triangle");}
+function connectSound(step){
+  const frequencies=[329.63,392,440,523.25,587.33,659.25,783.99,880,987.77,1046.5,1174.66,1318.51];
+  const f=frequencies[(step-1)%frequencies.length];
+  tone(f,.21,0,.047);tone(f*2,.1,.015,.009);
+}
+function winSound(){
+  [392,493.88,587.33,783.99,987.77,1174.66].forEach((f,i)=>tone(f,.38,i*.095,.05));
+  tone(587.33,.68,.57,.027);tone(783.99,.75,.57,.025);
+}
+document.addEventListener("pointerdown",initAudio,{capture:true});
+document.addEventListener("keydown",initAudio,{capture:true});
+document.addEventListener("click",event=>{
+  if(event.target.closest("button")&&event.target.closest("button")?.id!=="sound"){
+    initAudio();clickSound();
+  }
+},true);
+function updateSound(){
+  $("sound").innerHTML=icon(save.sound?"sound":"muted");
+  $("sound").setAttribute("aria-label",save.sound?"关闭音效":"开启音效");
+}
+$("sound").onclick=()=>{
+  save.sound=!save.sound;writeSave();updateSound();
+  if(save.sound){initAudio();tone(660,.15);}
+  else if(audioContext?.state==="running")audioContext.suspend().catch(()=>{});
+  toast(save.sound?"音效已开启":"音效已关闭");
+};
+
+/* ---------- 游戏状态与计时 ---------- */
+let level,levelNumber=save.current,dailyMode=false,dailyDate="";
+let path=[],adjacency=[],hinted=null,undoCount=0,steps=0;
+let finished=false,result=null,modalType="",adTimer=null,winTimer=null;
+let elapsed=0,clockStart=0,clockRunning=false;
+let drag=null;
+const board=$("board");
+function getSeconds(){
+  return (elapsed+(clockRunning?performance.now()-clockStart:0))/1000;
+}
+function syncClock(){
+  const active=!document.hidden&&!modalType&&!finished&&!!level;
+  if(active&&!clockRunning){clockStart=performance.now();clockRunning=true;}
+  else if(!active&&clockRunning){elapsed+=performance.now()-clockStart;clockRunning=false;}
+  $("timer").textContent=formatTime(getSeconds());
+}
+setInterval(()=>{$("timer").textContent=formatTime(getSeconds());},250);
+document.addEventListener("visibilitychange",()=>{
+  cancelDrag();syncClock();updateDailyButton();
+});
+function levelCount(n){
+  return Math.min(12,5+Math.floor((n-1)/4));
+}
+function updateDailyButton(){
+  const complete=!!save.daily[localDate()];
+  $("daily").classList.toggle("done",complete);
+  $("daily").querySelector("span").textContent=dailyMode?"返回主线":"每日挑战";
+  $("daily").title=complete?"今日挑战已完成":"挑战今日商路";
+}
+function startLevel(number,asDaily=false,date=localDate()){
+  clearTimeout(winTimer);
+  cancelDrag();
+  if(adTimer){clearInterval(adTimer);adTimer=null;}
+  $("overlay").hidden=true;
+  $("panel").innerHTML="";
+  modalType="";
+  stopParticles();
+  dailyMode=asDaily;
+  if(!dailyMode){
+    levelNumber=clamp(number,1,save.unlocked);
+    save.current=levelNumber;
+    writeSave();
+    dailyDate="";
+  }else dailyDate=date;
+  const nodeCount=dailyMode?10+Math.floor(seededRandom("size:"+date)()*3):levelCount(levelNumber);
+  level=generateLevel(dailyMode?"daily:"+date:"merchant-atlas:"+levelNumber,nodeCount);
+  adjacency=level.nodes.map(()=>new Set());
+  level.edges.forEach(([a,b])=>{adjacency[a].add(b);adjacency[b].add(a);});
+  path=[level.solution[0]];
+  steps=0;undoCount=0;hinted=null;finished=false;result=null;
+  elapsed=0;clockRunning=false;
+  $("mapCode").textContent=dailyMode?"DAILY · "+dailyDate:"TRADE ATLAS · "+pad(levelNumber,3);
+  updateDailyButton();
+  buildMap();
+  renderState();
+  syncClock();
+  if(dailyMode){
+    setMessage(save.daily[dailyDate]?"今日已完成，可再次挑战更高星级":"每日挑战：一笔连通今日商路","success");
+  }else setMessage("从金色起点出发，连接相邻城市");
+}
+function updateHUD(){
+  const progress=territoryProgress();
+  $("levelValue").textContent=dailyMode?"每日":pad(levelNumber);
+  $("levelValue").classList.toggle("daily-value",dailyMode);
+  $("stepValue").textContent=steps;
+  $("cityValue").innerHTML=`${path.length}<small>/${level.nodes.length}</small>`;
+  $("progressValue").textContent=progress.percent+"%";
+  $("territoryValue").textContent=progress.lit+"/16 城";
+  $("undoBadge").innerHTML=save.undos>0?save.undos:icon("play");
+  $("hintBadge").innerHTML=save.hints>0?save.hints:icon("play");
+  $("undo").disabled=path.length<=1||finished;
+  $("hint").disabled=finished;
+  $("restart").disabled=finished;
+  $("levels").disabled=finished;
+}
+function coordinates(node){
+  const e=106+Math.round(node.x/360*16);
+  const n=37-Math.round(node.y/420*14);
+  return `E${e}° N${n}°`;
+}
+
+/* ---------- SVG 商路地图 ---------- */
+const nodeElements=new Map();
+const roadElements=[];
+function buildMap(){
+  $("roads").replaceChildren();
+  $("routes").replaceChildren();
+  $("nodes").replaceChildren();
+  nodeElements.clear();roadElements.length=0;
+  level.edges.forEach(([a,b])=>{
+    const p=level.nodes[a],q=level.nodes[b];
+    const line=createSVG("line",{x1:p.x,y1:p.y,x2:q.x,y2:q.y,class:"road"});
+    $("roads").append(line);
+    roadElements.push({a,b,line});
+  });
+  for(const node of level.nodes){
+    const g=createSVG("g",{
+      class:"node",transform:`translate(${node.x} ${node.y})`,
+      "data-node":node.id,role:"button",tabindex:0,"aria-label":node.name
+    });
+    g.append(createSVG("circle",{r:30,class:"halo"}));
+    g.append(createSVG("circle",{r:13.6,class:"pulse",visibility:"hidden"}));
+    g.append(createSVG("circle",{r:10.3,class:"outer"}));
+    g.append(createSVG("circle",{r:4.7,class:"inner"}));
+    const label=createSVG("text",{class:"label",x:0,y:26},node.name);
+    const coord=createSVG("text",{class:"coord",x:0,y:38},coordinates(node));
+    g.append(label,coord);
+    if(node.id===level.solution[0]){
+      g.append(createSVG("text",{class:"start-tag",x:0,y:-18},"起点"));
+    }
+    g.append(createSVG("circle",{r:22,fill:"transparent",stroke:"none"}));
+    g.addEventListener("keydown",event=>{
+      if(event.key==="Enter"||event.key===" "){
+        event.preventDefault();attemptNode(node.id,"tap");
+      }
+    });
+    $("nodes").append(g);
+    nodeElements.set(node.id,g);
+  }
+}
+function drawRoutes(animate){
+  const layer=$("routes");
+  while(layer.children.length>Math.max(0,path.length-1)){
+    layer.lastElementChild.remove();
+  }
+  for(let i=1;i<path.length;i++){
+    if(layer.children[i-1])continue;
+    const p=level.nodes[path[i-1]],q=level.nodes[path[i]];
+    const group=createSVG("g");
+    const fresh=animate&&i===path.length-1?" fresh":"";
+    const lineAttrs={x1:p.x,y1:p.y,x2:q.x,y2:q.y,pathLength:1};
+    group.append(
+      createSVG("line",{...lineAttrs,class:"route-glow"+fresh}),
+      createSVG("line",{...lineAttrs,class:"route"+fresh})
+    );
+    layer.append(group);
+  }
+}
+function renderState(animate=false){
+  const current=path[path.length-1],visited=new Set(path);
+  const previous=path.length>1?path[path.length-2]:null;
+  for(const {a,b,line} of roadElements){
+    const available=(a===current&&!visited.has(b))||(b===current&&!visited.has(a));
+    line.classList.toggle("available",available);
+  }
+  drawRoutes(animate);
+  for(const node of level.nodes){
+    const g=nodeElements.get(node.id);
+    const isCurrent=node.id===current;
+    const isHint=node.id===hinted;
+    const isVisited=visited.has(node.id);
+    g.setAttribute("class",[
+      "node",isVisited?"visited":"",
+      isCurrent?"current":"",
+      !isVisited&&adjacency[current].has(node.id)?"available":"",
+      isHint?"hinted":""
+    ].join(" "));
+    g.querySelector(".pulse").setAttribute("visibility",(isCurrent||isHint)?"visible":"hidden");
+    const tag=g.querySelector(".start-tag");
+    if(tag)tag.setAttribute("visibility",path.length===1?"visible":"hidden");
+    g.setAttribute("aria-label",node.name+(isCurrent?"，当前城市":node.id===previous?"，撤销到此":isVisited?"，已连通":adjacency[current].has(node.id)?"，可以连通":""));
+  }
+  updateHUD();
+}
+function updateRouteMessage(){
+  if(finished)return;
+  const current=path[path.length-1];
+  const remaining=[...adjacency[current]].filter(n=>!path.includes(n));
+  if(!remaining.length&&path.length<level.nodes.length){
+    setMessage("此路不通，可撤销或重开，不扣分","warning");
+  }else if(path.length===1){
+    setMessage("从金色起点出发，连接相邻城市");
+  }else{
+    setMessage(`已抵达${level.nodes[current].name}，继续连接相邻城市`);
+  }
+}
+function attemptNode(id,source="tap"){
+  if(finished||modalType||!level.nodes[id])return false;
+  const current=path[path.length-1];
+  if(id===current)return false;
+  if(path.length>1&&id===path[path.length-2]){
+    requestUndo();
+    return true;
+  }
+  if(path.includes(id)){
+    if(source==="tap")setMessage("城市不能重复经过，可点击上一城撤销","warning");
+    return false;
+  }
+  if(!adjacency[current].has(id)){
+    if(source==="tap")setMessage("两城没有直达商路，请连接相邻城市","warning");
+    return false;
+  }
+  path.push(id);steps++;hinted=null;
+  connectSound(path.length-1);
+  renderState(true);
+  if(path.length===level.nodes.length)completeLevel();
+  else updateRouteMessage();
+  return true;
+}
+function doUndo(){
+  if(finished||path.length<=1)return;
+  path.pop();undoCount++;hinted=null;
+  tone(329.63,.18,0,.035);
+  renderState();updateRouteMessage();
+}
+function requestUndo(){
+  if(finished||modalType||path.length<=1)return;
+  if(save.undos<=0){
+    requestReward("undos",doUndo);
+  }else{
+    save.undos--;writeSave();doUndo();
+  }
+}
+function giveHint(){
+  const answer=solve(level,path);
+  if(!answer){
+    hinted=null;renderState();
+    setMessage("当前路线无法走遍全图，请先撤销","warning");
+    return false;
+  }
+  hinted=answer[path.length];
+  renderState();
+  setMessage(`下一站：${level.nodes[hinted].name}，点击绿色光点`,"success");
+  tone(659.25,.25,0,.035);tone(880,.23,.09,.03);
+  return true;
+}
+function requestHint(){
+  if(finished||modalType)return;
+  if(hinted!==null){
+    setMessage(`下一站：${level.nodes[hinted].name}，点击绿色光点`,"success");
+    return;
+  }
+  if(!solve(level,path)){
+    setMessage("当前路线无解，请先撤销；本次不消耗提示","warning");
+    return;
+  }
+  if(save.hints<=0)requestReward("hints",giveHint);
+  else{
+    save.hints--;writeSave();giveHint();
+  }
+}
+
+/* ---------- 跟手拖动与命中检测 ---------- */
+function boardPoint(event){
+  const matrix=board.getScreenCTM();
+  if(!matrix)return null;
+  const p=board.createSVGPoint();
+  p.x=event.clientX;p.y=event.clientY;
+  const local=p.matrixTransform(matrix.inverse());
+  return {x:local.x,y:local.y};
+}
+function nearestNode(point,radius=24){
+  let nearest=null,best=radius;
+  for(const node of level.nodes){
+    const d=distance(point,node);
+    if(d<=best){nearest=node.id;best=d;}
+  }
+  return nearest;
+}
+function preview(point){
+  if(!drag||modalType||finished)return;
+  const p=level.nodes[path[path.length-1]],line=$("preview");
+  line.setAttribute("x1",p.x);line.setAttribute("y1",p.y);
+  line.setAttribute("x2",Math.max(0,Math.min(360,point.x)));
+  line.setAttribute("y2",Math.max(0,Math.min(420,point.y)));
+  line.setAttribute("visibility",distance(p,point)>12?"visible":"hidden");
+}
+function cancelDrag(){
+  const previousDrag=drag;
+  drag=null;
+  $("preview").setAttribute("visibility","hidden");
+  if(previousDrag){
+    try{if(board.hasPointerCapture(previousDrag.id))board.releasePointerCapture(previousDrag.id);}catch(e){}
+  }
+}
+board.addEventListener("pointerdown",event=>{
+  if(finished||modalType||drag||event.button!==0)return;
+  const p=boardPoint(event);
+  if(!p)return;
+  event.preventDefault();
+  const element=event.target.closest("[data-node]");
+  const hit=element?Number(element.dataset.node):nearestNode(p,25);
+  drag={id:event.pointerId,last:p,down:p,blocked:hit,moved:false};
+  try{board.setPointerCapture(event.pointerId);}catch(e){}
+  if(hit!==null)attemptNode(hit,"tap");
+  if(drag&&hit===null)preview(p);
+});
+function dragMove(event){
+  if(!drag||event.pointerId!==drag.id||finished||modalType)return;
+  const p=boardPoint(event);
+  if(!p)return;
+  event.preventDefault();
+  const last=drag.last;
+  if(distance(p,drag.down)>4)drag.moved=true;
+  if(!drag.moved)return;
+  const dx=p.x-last.x,dy=p.y-last.y,len2=dx*dx+dy*dy;
+  if(!len2)return;
+  const hits=[];
+  for(const node of level.nodes){
+    if(node.id===drag.blocked)continue;
+    const t=Math.max(0,Math.min(1,((node.x-last.x)*dx+(node.y-last.y)*dy)/len2));
+    const d=Math.hypot(node.x-last.x-t*dx,node.y-last.y-t*dy);
+    if(d<=19.5)hits.push({id:node.id,t});
+  }
+  hits.sort((a,b)=>a.t-b.t);
+  for(const hit of hits){
+    if(!drag||finished||modalType)return;
+    const current=path[path.length-1];
+    const isPrevious=path.length>1&&hit.id===path[path.length-2];
+    if(hit.id===current)continue;
+    if((!path.includes(hit.id)&&adjacency[current].has(hit.id))||isPrevious){
+      attemptNode(hit.id,"drag");
+      if(drag)drag.blocked=hit.id;
+    }
+  }
+  if(!drag)return;
+  if(drag.blocked!==null&&distance(level.nodes[drag.blocked],p)>28)drag.blocked=null;
+  drag.last=p;
+  preview(p);
+}
+board.addEventListener("pointermove",dragMove);
+board.addEventListener("pointerup",event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  dragMove(event);cancelDrag();
+});
+board.addEventListener("pointercancel",cancelDrag);
+board.addEventListener("lostpointercapture",event=>{
+  if(drag&&drag.id===event.pointerId)cancelDrag();
+});
+window.addEventListener("blur",cancelDrag);
+window.addEventListener("resize",cancelDrag);
+document.addEventListener("contextmenu",event=>event.preventDefault());
+
+/* ---------- 弹窗系统 ---------- */
+let previousFocus=null;
+function openModal(type,html,label){
+  cancelDrag();
+  if(!modalType)previousFocus=document.activeElement;
+  modalType=type;
+  syncClock();
+  $("panel").innerHTML=html;
+  $("panel").setAttribute("aria-label",label||"游戏面板");
+  $("overlay").hidden=false;
+  const close=$("modalClose");
+  if(close)close.onclick=closeModal;
+  requestAnimationFrame(()=>{
+    if(modalType===type){
+      const el=$("panel").querySelector("button:not(:disabled)");
+      if(el)el.focus({preventScroll:true});
+    }
+  });
+}
+function closeModal(force=false){
+  if(modalType==="result"&&force!==true)return;
+  if(adTimer){clearInterval(adTimer);adTimer=null;}
+  $("overlay").hidden=true;
+  $("panel").innerHTML="";
+  modalType="";
+  syncClock();
+  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+}
+function panelHeader(title,closable=true){
+  return `<div class="panel-header"><div class="panel-title">${title}</div>${closable?`<button id="modalClose" class="close" aria-label="关闭">${icon("close")}</button>`:""}</div>`;
+}
+$("overlay").addEventListener("click",event=>{
+  if(event.target===$("overlay")&&modalType!=="result")closeModal();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&modalType&&modalType!=="result")closeModal();
+  if(event.key==="Tab"&&modalType){
+    const focusable=[...$("panel").querySelectorAll("button:not(:disabled),textarea")];
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
+});
+function showLevels(){
+  let cells="";
+  for(let i=1;i<=100;i++){
+    const locked=i>save.unlocked,s=save.stars[i-1];
+    const cls=["level-cell",locked?"locked":"",!dailyMode&&i===levelNumber?"selected":"",s?"cleared":""].join(" ");
+    cells+=`<button class="${cls}" data-level="${i}" ${locked?"disabled":""} aria-label="第${i}关${locked?"，未解锁":s?"，"+s+"星":""}"><span>${pad(i)}</span>${locked?icon("lock"):starRow(s,true)}</button>`;
+  }
+  openModal("levels",
+    panelHeader("选择商路")+
+    `<div class="level-meta"><span>已解锁 ${save.unlocked} / 100</span><span>已获星级 ${save.stars.reduce((a,b)=>a+b,0)} / 300</span></div>
+    <div class="level-grid" id="levelGrid">${cells}</div>`,"选择关卡");
+  const grid=$("levelGrid");
+  grid.addEventListener("click",event=>{
+    const button=event.target.closest("[data-level]");
+    if(!button||button.disabled)return;
+    const n=Number(button.dataset.level);
+    if(n<=save.unlocked)startLevel(n);
+  });
+  requestAnimationFrame(()=>{
+    if(!$("levelGrid"))return;
+    const target=grid.querySelector(`[data-level="${levelNumber}"]`);
+    if(target)grid.scrollTop=Math.max(0,target.offsetTop-grid.offsetTop-grid.clientHeight*.35);
+  });
+}
+function showTerritory(){
+  const p=territoryProgress();
+  const cityCells=CITY_NAMES.map((name,i)=>{
+    const color=i<p.lit?"#f1cb83":i===p.lit?"#bba67c":"#667f99";
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;color:${color};font-size:12px;padding:9px 0;border:1px solid ${i<p.lit?"#d3ae603d":"#7896ae18"};border-radius:8px;background:#0d1b2b88">${icon("city")}<span>${name}</span></div>`;
+  }).join("");
+  openModal("territory",panelHeader("商业版图")+
+    `<div class="panel-content">
+      <div class="progress-box" style="margin-top:1px">
+        <div class="progress-info"><span>已点亮 ${p.lit} / 16 城</span><strong>${p.percent}%</strong></div>
+        <div class="progress-track"><i style="width:${p.percent}%"></i></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">${cityCells}</div>
+      <p>每首次通关一关或完成一次新的每日挑战，获得 1 点版图进度。每 16 点点亮一城。</p>
+      <div class="panel-sub">${p.lit===16?"全部城市已点亮":`下一城 · ${CITY_NAMES[p.lit]}　${p.partial} / 16`}</div>
+      <button class="action gold" id="territoryBack">继续经商</button>
+    </div>`,"商业版图进度");
+  $("territoryBack").onclick=closeModal;
+}
+
+/* ---------- 可替换的激励广告接口 ---------- */
+let rewardLabel="";
+function showRewardedAd(callback){
+  let seconds=3,completed=false;
+  openModal("ad",panelHeader("模拟激励广告")+
+    `<div class="panel-content">
+      <div class="reward-icon">${icon("play")}</div>
+      <p>完整观看后获得 <strong style="color:#ecd097">${rewardLabel||"额外使用次数"}</strong></p>
+      <div id="countdown">3</div>
+      <div class="progress-track"><i id="adProgress" style="width:0%;transition:width .3s"></i></div>
+      <p class="ad-note">广告点位预留 · 正式版接 TapADN / 微信流量主</p>
+      <button class="action gold" id="rewardClaim" disabled>观看中，请稍候</button>
+      <button class="action" id="rewardCancel">暂不观看</button>
+    </div>`,"模拟激励广告");
+  $("rewardCancel").onclick=closeModal;
+  function grant(){
+    if(!completed||modalType!=="ad")return;
+    completed=false;
+    closeModal(true);
+    callback();
+  }
+  $("rewardClaim").onclick=grant;
+  adTimer=setInterval(()=>{
+    if(modalType!=="ad"){clearInterval(adTimer);adTimer=null;return;}
+    if(document.hidden)return;
+    seconds--;
+    $("countdown").textContent=seconds>0?seconds:"完成";
+    $("adProgress").style.width=((3-seconds)/3*100)+"%";
+    if(seconds<=0){
+      clearInterval(adTimer);adTimer=null;completed=true;
+      $("rewardClaim").disabled=false;
+      $("rewardClaim").textContent="领取奖励";
+      $("rewardCancel").style.display="none";
+      $("modalClose").onclick=grant;
+      grant();
+    }
+  },1000);
+}
+window.showRewardedAd=showRewardedAd;
+function requestReward(kind,action){
+  const label=kind==="undos"?"撤销":"提示";
+  rewardLabel=`${label} 3 次`;
+  const requestedLevel=level;
+  let granted=false;
+  window.showRewardedAd(()=>{
+    if(granted)return;
+    granted=true;
+    save[kind]=Math.min(999,save[kind]+3);
+    writeSave();
+    if(level===requestedLevel&&!finished&&
+      (kind!=="undos"||path.length>1)){
+      save[kind]--;writeSave();action();
+      toast(`已获得 3 次${label}，本次使用 1 次`);
+    }else{
+      updateHUD();toast(`已获得 3 次${label}`);
+    }
+  });
+}
+
+/* ---------- 通关、分享与记录 ---------- */
+function completeLevel(){
+  if(finished)return;
+  finished=true;cancelDrag();syncClock();
+  const time=Math.floor(getSeconds());
+  const stars=undoCount===0?3:(undoCount<=3&&time<=level.nodes.length*12?2:1);
+  const before=territoryProgress();
+  let firstClear;
+  if(dailyMode){
+    firstClear=!save.daily[dailyDate];
+    save.daily[dailyDate]=Math.max(save.daily[dailyDate]||0,stars);
+  }else{
+    firstClear=!save.stars[levelNumber-1];
+    save.stars[levelNumber-1]=Math.max(stars,save.stars[levelNumber-1]);
+    save.unlocked=Math.max(save.unlocked,Math.min(100,levelNumber+1));
+  }
+  writeSave();
+  const after=territoryProgress();
+  result={
+    daily:dailyMode,date:dailyDate,number:levelNumber,stars,time,
+    undos:undoCount,steps,firstClear,
+    progress:after,newCity:after.lit>before.lit?CITY_NAMES[after.lit-1]:null
+  };
+  updateDailyButton();updateHUD();
+  setMessage("全部城市已连通，商路开拓成功","success");
+  winSound();startParticles();
+  winTimer=setTimeout(showResult,570);
+}
+function showResult(){
+  if(!result)return;
+  const r=result,p=r.progress;
+  const title=r.daily?"挑战成功":r.number===100?"百关通达":"商路贯通";
+  const subtitle=r.daily?`${r.date} · 每日挑战`:`第 ${pad(r.number)} 关 · ${level.nodes.length} 城连通`;
+  const progressMessage=r.newCity?`新城市点亮：${r.newCity}`:
+    p.lit===16?"十六城全部点亮":
+    `${r.firstClear?"版图进度 +1 · ":""}${CITY_NAMES[p.lit]} ${p.partial}/16`;
+  openModal("result",
+    `<div class="panel-content" style="padding-top:22px">
+      <div class="panel-sub">${subtitle}</div>
+      <h2>${title}</h2>
+      ${starRow(r.stars)}
+      <div class="result-stats">
+        <div><b>${formatTime(r.time)}</b><span>通关用时</span></div>
+        <div><b>${r.steps}</b><span>行商步数</span></div>
+        <div><b>${r.undos}</b><span>撤销次数</span></div>
+      </div>
+      <div class="progress-box">
+        <div class="progress-info"><span>版图点亮 · ${p.lit}/16 城</span><strong>${p.percent}%</strong></div>
+        <div class="progress-track"><i style="width:${p.percent}%"></i></div>
+        <div class="progress-caption">${progressMessage}</div>
+      </div>
+      <button class="action gold" id="nextLevel">${r.daily?"返回主线":r.number===100?"返回选关":"下一关"}${icon("next")}</button>
+      <div class="action-row">
+        <button class="action" id="replay">${icon("restart")}再来一次</button>
+        <button class="action" id="share">${icon("share")}分享成绩</button>
+      </div>
+      <div id="shareFallback"></div>
+    </div>`,"通关结算");
+  $("nextLevel").onclick=()=>{
+    if(r.daily)startLevel(save.current);
+    else if(r.number<100)startLevel(r.number+1);
+    else{
+      startLevel(100);
+      showLevels();
+    }
+  };
+  $("replay").onclick=()=>startLevel(r.number,r.daily,r.date);
+  $("share").onclick=shareResult;
+}
+async function shareResult(){
+  if(!result)return;
+  const r=result;
+  const text=`《商路纵横》${r.daily?r.date+" 每日挑战":`第${r.number}关`}，我用${formatTime(r.time)}连通${level.nodes.length}城，获得${r.stars}星！行商${r.steps}步，撤销${r.undos}次，版图点亮${r.progress.percent}%。一笔连通商路，点亮16城！`;
+  let copied=false;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      copied=true;
+    }
+  }catch(e){}
+  if(!copied){
+    const area=document.createElement("textarea");
+    area.value=text;area.readOnly=true;
+    area.style.cssText="position:fixed;left:0;top:0;opacity:.01;width:1px;height:1px;font-size:16px";
+    document.body.append(area);
+    area.focus();area.select();area.setSelectionRange(0,text.length);
+    try{copied=document.execCommand("copy");}catch(e){}
+    area.remove();
+  }
+  if(copied)toast("成绩已复制，快去分享吧");
+  else if($("shareFallback")){
+    const area=document.createElement("textarea");
+    area.className="share-text";area.readOnly=true;area.value=text;
+    area.style.marginTop="10px";
+    $("shareFallback").replaceChildren(area);
+    area.focus();area.select();
+    toast("请长按文字复制成绩");
+  }
+}
+
+/* ---------- 金币粒子 ---------- */
+let particleFrame=0;
+function stopParticles(){
+  if(particleFrame)cancelAnimationFrame(particleFrame);
+  particleFrame=0;
+  const c=$("particles"),ctx=c.getContext("2d");
+  if(ctx)ctx.clearRect(0,0,c.width,c.height);
+}
+function startParticles(){
+  stopParticles();
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const canvas=$("particles"),ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const rect=$("app").getBoundingClientRect();
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const coins=Array.from({length:55},(_,i)=>({
+    x:rect.width*(.4+Math.random()*.2),
+    y:rect.height*(.43+Math.random()*.08),
+    vx:(Math.random()-.5)*490,
+    vy:-160-Math.random()*440,
+    r:3+Math.random()*5,
+    spin:Math.random()*6.28,
+    speed:4+Math.random()*12,
+    delay:Math.random()*.35,
+    type:i%4===0
+  }));
+  const start=performance.now();
+  function frame(now){
+    const time=(now-start)/1000;
+    ctx.clearRect(0,0,rect.width,rect.height);
+    for(const coin of coins){
+      const t=time-coin.delay;
+      if(t<0)continue;
+      const x=coin.x+coin.vx*t,y=coin.y+coin.vy*t+370*t*t;
+      if(y>rect.height+20)continue;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.globalAlpha=Math.min(1,Math.max(0,(2.25-t)*2));
+      ctx.rotate(coin.spin+t*3);
+      if(coin.type){
+        ctx.fillStyle="#ffe4a9";
+        ctx.beginPath();
+        ctx.moveTo(0,-coin.r);ctx.lineTo(coin.r*.25,0);
+        ctx.lineTo(0,coin.r);ctx.lineTo(-coin.r*.25,0);ctx.closePath();ctx.fill();
+      }else{
+        ctx.scale(Math.max(.12,Math.abs(Math.cos(t*coin.speed+coin.spin))),1);
+        ctx.beginPath();ctx.arc(0,0,coin.r,0,Math.PI*2);
+        ctx.fillStyle="#db9e42";ctx.fill();
+        ctx.strokeStyle="#ffe3a2";ctx.lineWidth=1.2;ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,coin.r*.64,0,Math.PI*2);
+        ctx.strokeStyle="#f5c46b";ctx.lineWidth=.9;ctx.stroke();
+        ctx.fillStyle="#ffe7a7";ctx.fillRect(-coin.r*.12,-coin.r*.4,coin.r*.24,coin.r*.8);
+      }
+      ctx.restore();
+    }
+    if(time<2.8)particleFrame=requestAnimationFrame(frame);
+    else{ctx.clearRect(0,0,rect.width,rect.height);particleFrame=0;}
+  }
+  particleFrame=requestAnimationFrame(frame);
+}
+
+/* ---------- 入口与按钮 ---------- */
+$("undo").onclick=requestUndo;
+$("hint").onclick=requestHint;
+$("restart").onclick=()=>{
+  if(finished||modalType)return;
+  startLevel(levelNumber,dailyMode,dailyDate||localDate());
+  toast("商路已重开");
+};
+$("levels").onclick=()=>{if(!finished&&!modalType)showLevels();};
+$("territory").onclick=()=>{if(!finished&&!modalType)showTerritory();};
+$("daily").onclick=()=>{
+  if(finished||modalType)return;
+  if(dailyMode)startLevel(save.current);
+  else startLevel(levelNumber,true,localDate());
+};
+updateSound();
+writeSave();
+startLevel(save.current);
+</script>
+</body>
+</html>
