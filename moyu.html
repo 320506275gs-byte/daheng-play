@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>员工别摸鱼了</title>
-<style>body{margin:0;padding:0;background:#080e17}:root{--hatch-widget-shadow:none}</style>
+<style>body{margin:0;padding:0;background:#fff6e5}:root{--hatch-widget-shadow:none}</style>
 <script>window.hatchWidget={getState:function(d){return d},setState:function(){}};</script>
 </head><body>
 <style>
@@ -1591,6 +1591,46 @@ button{
 /* 美工会落地2:12岗物件图标 */
 .tile .ic,.mini .ic{background:transparent!important;box-shadow:none!important;border-radius:12px;overflow:hidden}
 .tile .ic img,.mini .ic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
+
+/* 去AI感重做:按design-stack(Taste版式/Chroma配色/Emil微交互)+game-art-ui(查OpenGame休闲益智参考:亮色场景为主体,HUD极简) */
+.wrap{background:#fff6e5!important;background-image:radial-gradient(rgba(180,140,80,.16) 1.2px,transparent 1.3px)!important;background-size:18px 18px!important;color:#33302a!important;border-radius:0}
+.top::before{display:none!important}
+.title{color:#33302a!important;text-shadow:none!important;letter-spacing:1px}
+.sub{color:#8a7a5f!important;font-weight:600}
+.badge{background:#e4572e!important;color:#fff!important;transform:rotate(2deg);box-shadow:0 3px 0 #b03a1c;border:none!important}
+.stats{background:#fffdf6!important;border:2px solid #33302a!important;border-radius:16px!important;box-shadow:0 4px 0 rgba(51,48,42,.85)!important;backdrop-filter:none!important}
+.stat{color:#8a7a5f!important}
+.stat+.stat::before{background:repeating-linear-gradient(180deg,#d8c9a8 0 4px,transparent 4px 8px)!important}
+.stats .stat>b{color:#33302a!important;text-shadow:none!important}
+.stats .stat:first-child>b{color:#e4572e!important}
+.board{background:linear-gradient(180deg,#f3dfba,#ecd3a4)!important;background-image:repeating-linear-gradient(0deg,rgba(160,115,60,.10) 0 2px,transparent 2px 34px),linear-gradient(180deg,#f6e3bc,#ecd3a4)!important;border:2px solid #33302a!important;border-radius:20px!important;box-shadow:0 5px 0 rgba(51,48,42,.85)!important}
+.win{display:none!important}
+.tile{background:#fffdf6!important;border:2px solid #4a4238!important;border-radius:12px!important;box-shadow:0 3px 0 #4a4238!important}
+.tile .nm{color:#33302a!important;font-weight:800}
+.tile.covered{filter:grayscale(.55) brightness(.82)!important;opacity:.88}
+.tile.sleepy{filter:grayscale(.8) brightness(.9)!important}
+.holdlabel{color:#33302a!important}
+.slotbar{background:#c98b4b!important;border:2px solid #33302a!important;border-radius:16px!important;box-shadow:0 4px 0 rgba(51,48,42,.85)!important}
+.cell{background:#fff6e5!important;border:2px dashed rgba(74,66,56,.45)!important;border-radius:10px!important;box-shadow:none!important}
+.cell:empty::before{border-color:rgba(74,66,56,.25)!important;background:radial-gradient(circle,rgba(74,66,56,.3) 0 1.5px,transparent 2px)!important}
+.mini{background:#fffdf6!important;border:2px solid #4a4238!important}
+.mini .nm{color:#33302a!important}
+.btn{background:#fffdf6!important;color:#33302a!important;border:2px solid #33302a!important;border-radius:14px!important;box-shadow:0 4px 0 #33302a!important}
+.btn small{color:#8a7a5f!important}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #33302a!important}
+.btn.primary{background:#e4572e!important;color:#fff!important;box-shadow:0 4px 0 #b03a1c!important}
+.btn.primary small{color:#ffe3d6!important}
+.btns:last-of-type .btn{background:transparent!important;box-shadow:none!important;border-color:rgba(51,48,42,.35)!important;color:#6b5f4a!important}
+.msg{background:#ffd93d;color:#33302a!important;border:2px solid #33302a;border-radius:6px;padding:7px 10px;transform:rotate(-1deg);box-shadow:0 3px 0 rgba(51,48,42,.7);width:fit-content;margin-left:auto;margin-right:auto}
+.overlay{background:rgba(51,48,42,.62)!important;backdrop-filter:none!important}
+.overlay button{background:#2fa84f!important;color:#fff!important;border:2px solid #33302a;box-shadow:0 4px 0 #33302a}
+
+/* 去AI感修正:标题实色/去暗角/底色统一 */
+html,body{background:#fff6e5!important}
+.wrap{min-height:100dvh}
+.title{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;-webkit-text-fill-color:#33302a!important;color:#33302a!important}
+.board::before,.board::after{display:none!important}
+.tile.covered{filter:grayscale(.45) brightness(.9)!important}
 </style>
 <div class="wrap" id="app"></div>
 <script>
