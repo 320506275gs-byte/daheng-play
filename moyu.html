@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>员工别摸鱼了</title>
+<style>body{margin:0;padding:10px;background:#c9d9ee}:root{--hatch-widget-shadow:0 8px 24px rgba(20,40,80,.25)}</style>
+<script>window.hatchWidget={getState:function(d){return d},setState:function(){}};</script>
+</head><body>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.wrap{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d2b45;background:linear-gradient(180deg,#e8f0fa,#c9d9ee);border-radius:18px;padding:12px;max-width:430px;margin:0 auto;box-shadow:var(--hatch-widget-shadow)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.title{font-size:24px;font-weight:900;letter-spacing:2px;color:#16305c}
+.sub{font-size:12px;color:#4d6488;margin-top:2px}
+.badge{background:#16305c;color:#ffe9b8;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.stats{display:flex;gap:8px;margin:10px 0}
+.stat{flex:1;background:rgba(255,255,255,.8);border:1px solid rgba(22,48,92,.18);border-radius:12px;padding:7px;text-align:center}
+.stat b{display:block;font-size:17px;color:#16305c}.stat span{font-size:11px;color:#4d6488}
+.board{position:relative;height:360px;border-radius:16px;overflow:hidden;border:2px solid rgba(22,48,92,.3);background:linear-gradient(180deg,#a8c8e8 0 34%,#d7e5f4 34% 36%,#eef3fa 36% 78%,#b08a5a 78% 100%)}
+.win{position:absolute;top:14px;width:64px;height:86px;background:linear-gradient(180deg,#dff1ff,#a9d2f2);border:3px solid #7fa6c9;border-radius:6px}
+.tile{position:absolute;width:13.2%;aspect-ratio:.9;border:2px solid #5a7396;border-radius:9px;background:linear-gradient(180deg,#ffffff,#e3ecf8);box-shadow:0 3px 0 #5a7396,0 5px 8px rgba(20,40,80,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s,filter .12s}
+.tile:active{transform:scale(.93)}
+.tile .ic{width:72%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:19px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tile .nm{font-size:10px;color:#2c4468;font-weight:700;margin-top:1px}
+.tile.covered{filter:brightness(.6) saturate(.6);cursor:not-allowed}
+.tile.sleepy{filter:grayscale(.7) brightness(.85)}
+.tile .zzz{position:absolute;top:-7px;right:-5px;background:#34495e;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:2px 6px;z-index:5}
+.holdrow{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:44px}
+.holdlabel{font-size:12px;font-weight:800;color:#16305c}
+.hold{display:flex;gap:6px}
+.slotbar{display:flex;gap:5px;background:#2c4468;border:3px solid #16305c;border-radius:14px;padding:7px;margin-top:6px;min-height:64px}
+.cell{flex:1;aspect-ratio:.9;border-radius:9px;background:rgba(255,255,255,.14);border:1.5px dashed rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center}
+.cell .mini{width:92%;height:92%}
+.mini{border:2px solid #5a7396;border-radius:8px;background:linear-gradient(180deg,#fff,#e3ecf8);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mini .ic{width:70%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px}
+.mini .nm{font-size:9px;color:#2c4468;font-weight:700}
+.hold .mini{width:42px;height:46px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:900;cursor:pointer;background:#fff;color:#16305c;box-shadow:0 3px 0 #8aa5c4}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn small{display:block;font-size:10px;font-weight:700;color:#6b82a3;margin-top:2px}
+.btn.primary{background:#c0392b;color:#fff;box-shadow:0 3px 0 #7e241a}.btn.primary small{color:#ffd9d2}
+.msg{min-height:20px;text-align:center;font-size:13px;font-weight:800;color:#7e241a;margin-top:9px}
+.overlay{position:absolute;inset:0;background:rgba(10,25,50,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:50;color:#fff;text-align:center;padding:20px}
+.overlay h2{margin:0;font-size:30px;letter-spacing:3px}.overlay p{margin:0;font-size:14px;color:#ffe9b8}
+.overlay button{border:0;border-radius:999px;padding:12px 28px;font-size:16px;font-weight:900;background:#e8b13c;color:#4a2c0e;cursor:pointer}
+</style>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+var TYPES=[
+ {n:"程序员",c:"码",col:"#2471a3"},{n:"美工",c:"图",col:"#c0392b"},{n:"运营",c:"运",col:"#229954"},
+ {n:"销售",c:"销",col:"#ca6f1e"},{n:"财务",c:"财",col:"#b7950b"},{n:"实习生",c:"习",col:"#17a589"},
+ {n:"产品",c:"产",col:"#7d3c98"},{n:"测试",c:"测",col:"#5d6d7e"},{n:"人事",c:"人",col:"#d35400"},
+ {n:"客服",c:"客",col:"#2e86c1"},{n:"法务",c:"法",col:"#616a6b"},{n:"保洁",c:"洁",col:"#884ea0"}
+];
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function makeLevel(level,bankrupt){
+ var r=rng(level===1?54321:13579),tiles=[],id=0;
+ if(level===1){
+  var pos=[];for(var y=0;y<3;y++)for(var x=0;x<3;x++)pos.push([1.2+x*2.1,1+y*2.1]);
+  var bottom=shuffle([3,3,3,4,4,4,5,5,5],r),top=shuffle([0,0,0,1,1,1,2,2,2],r);
+  pos.forEach(function(p,i){tiles.push({id:id++,t:bottom[i],x:p[0],y:p[1],z:0,gone:false,sleep:false,age:0})});
+  pos.forEach(function(p,i){tiles.push({id:id++,t:top[i],x:p[0]+.55,y:p[1]+.55,z:1,gone:false,sleep:false,age:0})});
+ }else{
+  var counts=[30,24,18,12,6],bag=[];
+  for(var k=0;k<30;k++){var ty=k%12;bag.push(ty,ty,ty)}
+  shuffle(bag,r);var bi=0;
+  counts.forEach(function(cnt,z){
+   for(var i=0;i<cnt;i++){
+    var span=6.4-z*.55;
+    tiles.push({id:id++,t:bag[bi++],x:.25+r()*span,y:.25+r()*span,z:z,gone:false,sleep:false,age:0});
+   }
+  });
+ }
+ return {level:level,bankrupt:bankrupt||0,tiles:tiles,slot:[],hold:[],groups:0,picks:0,props:{move:1,shuffle:1,undo:1},
+  msg:level===1?"第一天上班：凑齐3个同岗位交付项目":"第二天：员工开始摸鱼了，小心传染",over:"",counted:false,hist:[]};
+}
+var state=window.hatchWidget.getState(makeLevel(1,0));
+if(!state||!state.tiles)state=makeLevel(1,0);
+var app=document.getElementById("app");
+function save(){window.hatchWidget.setState(state);render()}
+function beep(f){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=beep.ctx||(beep.ctx=new C());var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.16)}catch(e){}}
+function covered(tile){
+ return state.tiles.some(function(o){return !o.gone&&o.z>tile.z&&Math.abs(o.x-tile.x)<.92&&Math.abs(o.y-tile.y)<.92});
+}
+function uncovered(){return state.tiles.filter(function(t){return !t.gone&&!covered(t)})}
+function snapshot(){
+ var copy=JSON.parse(JSON.stringify(state));copy.hist=[];
+ state.hist.push(JSON.stringify(copy));if(state.hist.length>25)state.hist.shift();
+}
+function insertSlot(item){
+ var idx=-1;
+ for(var i=state.slot.length-1;i>=0;i--){if(state.slot[i].t===item.t){idx=i;break}}
+ if(idx>=0)state.slot.splice(idx+1,0,item);else state.slot.push(item);
+ var same=state.slot.filter(function(s){return s.t===item.t});
+ if(same.length===3){
+  state.slot=state.slot.filter(function(s){return s.t!==item.t});
+  state.groups++;beep(880);
+  var left=state.tiles.filter(function(t){return !t.gone});
+  if(state.groups%4===0&&left.length>=9){
+   var bag=shuffle(left.map(function(t){return t.t}),Math.random);
+   left.forEach(function(t,i){t.t=bag[i]});
+   state.msg="甲方改需求了！剩余员工重新排班";
+  }else state.msg="3个"+TYPES[item.t].n+"凑齐，项目交付！";
+ }else beep(520);
+ checkEnd();
+}
+function checkEnd(){
+ var left=state.tiles.filter(function(t){return !t.gone}).length;
+ if(left===0&&state.slot.length===0&&state.hold.length===0){
+  state.over=state.level===1?"win1":"win2";beep(1180);
+ }else if(state.slot.length>=7){
+  state.over="lose";
+  if(!state.counted){state.bankrupt++;state.counted=true}
+  state.msg="槽满了，公司倒闭";beep(180);
+ }
+}
+function sleepTick(){
+ if(state.over)return;
+ var sleepers=uncovered().filter(function(t){return t.sleep});
+ sleepers.forEach(function(s){
+  s.age++;
+  if(s.age>=3){
+   s.age=0;
+   var near=uncovered().filter(function(t){return !t.sleep&&t.id!==s.id&&Math.abs(t.x-s.x)<1.7&&Math.abs(t.y-s.y)<1.7});
+   if(near.length){
+    var victim=near[Math.floor(Math.random()*near.length)];
+    victim.sleep=true;victim.age=0;
+    state.msg=TYPES[s.t].n+"摸鱼传染了"+TYPES[victim.t].n+"，快点醒他们";
+   }
+  }
+ });
+ var every=state.level===1?7:5;
+ if(state.picks>0&&state.picks%every===0){
+  var awake=uncovered().filter(function(t){return !t.sleep});
+  if(awake.length){
+   var t=awake[Math.floor(Math.random()*awake.length)];
+   t.sleep=true;t.age=0;
+   state.msg=TYPES[t.t].n+"开始摸鱼了，点他一下点醒";
+  }
+ }
+}
+function pick(id){
+ if(state.over)return;
+ var tile=state.tiles.filter(function(t){return t.id===id})[0];
+ if(!tile||tile.gone||covered(tile))return;
+ snapshot();
+ if(tile.sleep){
+  tile.sleep=false;tile.age=0;
+  state.msg="把"+TYPES[tile.t].n+"点醒了，继续干活";beep(700);save();return;
+ }
+ tile.gone=true;state.picks++;state.msg="";
+ insertSlot({id:tile.id,t:tile.t});
+ sleepTick();save();
+}
+function pickHold(i){
+ if(state.over||state.slot.length>=7)return;
+ snapshot();var item=state.hold.splice(i,1)[0];insertSlot(item);save();
+}
+function useProp(name){
+ if(state.over)return;
+ if(state.props[name]<=0){state.props[name]=1;state.msg="模拟激励广告完成（正式版接广告位）";save();return}
+ snapshot();state.props[name]--;
+ if(name==="move"){
+  if(state.slot.length===0){state.msg="槽里没人，不用喊外包";state.props[name]++}
+  else if(state.hold.length>0){state.msg="待命区还有人，先用掉";state.props[name]++}
+  else{state.hold=state.slot.splice(0,3);state.msg="外包支援：移出3人到待命区"}
+ }
+ if(name==="shuffle"){
+  var left=state.tiles.filter(function(t){return !t.gone});
+  var bag=shuffle(left.map(function(t){return t.t}),Math.random);
+  left.forEach(function(t,i){t.t=bag[i]});state.msg="重新排班完成";
+ }
+ if(name==="undo"){
+  state.hist.pop();
+  if(state.hist.length===0){state.msg="没有可撤回的了";state.props[name]++}
+  else{var prev=JSON.parse(state.hist.pop());prev.hist=state.hist;prev.props.undo=state.props.undo;state=prev;state.msg="消息已撤回"}
+ }
+ save();
+}
+function tileHTML(t){
+ var ty=TYPES[t.t],cov=covered(t);
+ return '<button class="tile'+(cov?" covered":"")+(t.sleep?" sleepy":"")+'" data-pick="'+t.id+'" style="left:'+(t.x*12.1)+'%;top:'+(t.y*11.4)+'%;z-index:'+(t.z*10+1)+'">'+(t.sleep?'<span class="zzz">Zzz</span>':"")+'<span class="ic" style="background:'+ty.col+'">'+ty.c+'</span><span class="nm">'+ty.n+'</span></button>';
+}
+function miniHTML(item,holdIdx){
+ var ty=TYPES[item.t];
+ var attr=holdIdx===null?"":' data-hold="'+holdIdx+'"';
+ return '<button class="mini"'+attr+'><span class="ic" style="background:'+ty.col+'">'+ty.c+'</span><span class="nm">'+ty.n+'</span></button>';
+}
+function propBtn(name,label){
+ var free=state.props[name]>0;
+ return '<button class="btn'+(free?"":" primary")+'" data-prop="'+name+'">'+label+'<small>'+(free?"免费1次":"看广告再用")+'</small></button>';
+}
+function render(){
+ var left=state.tiles.filter(function(t){return !t.gone}).length;
+ var board=state.tiles.filter(function(t){return !t.gone}).sort(function(a,b){return a.z-b.z}).map(tileHTML).join("");
+ var overlay="";
+ if(state.over==="win1")overlay='<div class="overlay"><h2>第一天活下来了</h2><p>明天员工就开始摸鱼了，老板。</p><button data-act="level2">开始第二天</button></div>';
+ if(state.over==="win2")overlay='<div class="overlay"><h2>公司上市了</h2><p>你居然撑过了第二天。这就是分享战绩的时刻。</p><button data-act="again2">再开一家公司</button></div>';
+ if(state.over==="lose")overlay='<div class="overlay"><h2>公司倒闭了</h2><p>这是你倒闭的第 '+state.bankrupt+' 家公司，交付了 '+state.groups+' 个项目。</p><button data-act="retry">重新创业</button></div>';
+ var cells="";
+ for(var i=0;i<7;i++)cells+='<div class="cell">'+(state.slot[i]?miniHTML(state.slot[i],null):"")+'</div>';
+ app.innerHTML=
+ '<div class="top"><div><div class="title">员工别摸鱼了</div><div class="sub">你是老板 · 凑齐3个同岗位交付项目</div></div><div class="badge">第 '+state.level+' 天</div></div>'+
+ '<div class="stats"><div class="stat"><b>'+left+'</b><span>剩余员工</span></div><div class="stat"><b>'+state.groups+'</b><span>已交付项目</span></div><div class="stat"><b>'+state.slot.length+'/7</b><span>工位槽</span></div></div>'+
+ '<div class="board"><div class="win" style="left:18px"></div><div class="win" style="right:18px"></div>'+board+overlay+'</div>'+
+ '<div class="holdrow"><span class="holdlabel">待命区</span><div class="hold">'+state.hold.map(function(h,i){return miniHTML(h,i)}).join("")+'</div></div>'+
+ '<div class="slotbar">'+cells+'</div>'+
+ '<div class="btns">'+propBtn("move","喊外包")+propBtn("shuffle","重新排班")+propBtn("undo","撤回消息")+'</div>'+
+ '<div class="btns"><button class="btn" data-act="retry">重开这一天</button><button class="btn" data-act="'+(state.level===1?"level2":"level1")+'">'+(state.level===1?"跳到第二天":"回第一天")+'</button></div>'+
+ '<div class="msg">'+(state.msg||"")+'</div>';
+ app.querySelectorAll("[data-pick]").forEach(function(el){el.addEventListener("click",function(){pick(parseInt(el.getAttribute("data-pick"),10))})});
+ app.querySelectorAll("[data-hold]").forEach(function(el){el.addEventListener("click",function(){pickHold(parseInt(el.getAttribute("data-hold"),10))})});
+ app.querySelectorAll("[data-prop]").forEach(function(el){el.addEventListener("click",function(){useProp(el.getAttribute("data-prop"))})});
+ app.querySelectorAll("[data-act]").forEach(function(el){el.addEventListener("click",function(){
+  var act=el.getAttribute("data-act");
+  if(act==="level2"||act==="again2")state=makeLevel(2,state.bankrupt);
+  else if(act==="level1")state=makeLevel(1,state.bankrupt);
+  else state=makeLevel(state.level,state.bankrupt);
+  save();
+ })});
+}
+window.addEventListener("hatch-widget-state",function(e){if(e.detail&&e.detail.state&&e.detail.state.tiles){state=e.detail.state;render()}});
+render();
+})();
+</script>
+
+</body></html>
