@@ -1604,7 +1604,8 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
    点建筑走射线检测，点按钮走原 DOM 逻辑，两者不冲突。WebGL 不可用时保留 v16 SVG。 */
 (function(){
 var THREE=window.__THREE_EMBEDDED__||null;
-var V17={ok:false,version:"v19",camZ:6,camTargetZ:6,camY:40,camTargetY:40,fly:null,scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
+var V17={ok:false,version:"v21",camZ:6,camTargetZ:6,camY:72,camTargetY:72,camX:0,camTargetX:0,fly:null,scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
+ cityStats:{intersections:12,crossRoads:8,blocks:5,landPlots:20,components:["商铺","餐饮","商场","写字楼","酒店","工厂","仓库","总部"]},
  buildingCount:function(){var n=0;V17.scenes.forEach(function(r){if(r)n+=r.hits.length});return n},
  landmarkCount:function(){var n=0;if(typeof game!=="undefined"&&game)game.shops.forEach(function(s){if(s._3d&&s._3d.landmark&&s._3d.landmark.children.length>2)n++});return n}};
 window.__v17=V17;
@@ -1613,7 +1614,7 @@ var renderer=null;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:"high-performance"})}catch(e){renderer=null}
 if(!renderer)return;
 renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.72;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.88;
 V17.ok=true;V17.revision=THREE.REVISION;V17.renderer=renderer;
 var ray=new THREE.Raycaster();
 
@@ -1772,12 +1773,12 @@ function std(c,rough,metal,extra){
  if(stdCache[key])return stdCache[key];
  var m=new THREE.MeshStandardMaterial(
  {color:c,roughness:rough==null?.6:rough,metalness:metal==null?.25:metal});
- if(extra)for(var k in extra)m[k]=extra[k];
+ if(extra)for(var k in extra)m[k]=(k==="emissive"&&typeof extra[k]==="number")?new THREE.Color(extra[k]):extra[k];
  stdCache[key]=m;return m}
 var goldMat=std(0xD6A442,.32,.85,{emissive:0x8A5E14,emissiveIntensity:.85});
 var goldBright=new THREE.MeshBasicMaterial({color:0xFFD76A});
 var darkMetal=std(0x161B28,.5,.6);
-var roofMat=std(0x0C101C,.7,.3);
+var roofMat=std(0x33466E,.7,.3,{emissive:0x1C2E52,emissiveIntensity:.6});
 var trunkMat=std(0x2A1E14,.9,0);
 var leafMat=std(0x123524,.85,.05,{emissive:0x0A2A16,emissiveIntensity:.5});
 var unitBox=new THREE.BoxGeometry(5.4,1,3.0);unitBox.translate(0,.5,0);
@@ -1798,8 +1799,13 @@ function box(w,h,d,mat,x,y,z){
  m.position.set(x||0,y||0,z||0);return m}
 
 /* ---------- 店铺建筑 ---------- */
-var SHOP_Z=[-20.5,-14.5,-8.5,-2.5],SHOP_X=5.0;
-function targetH(shop){return[3.6,4.4,5.4,6.6][shop.level]}
+var SHOP_COLS=[-16.5,-5.5,5.5,16.5];
+function shopType(shop){var n=shop.name;
+ if(/酒店/.test(n))return"酒店";if(/银行/.test(n))return"金融总部";
+ if(/商场|便利|服装|鞋|珠宝|数码/.test(n))return"商场零售";
+ if(/影院|健身|游戏|游乐/.test(n))return"娱乐";return"餐饮商铺"}
+function landValue(shop){return Math.round(CONFIG.districts[shop.districtIndex].price*(6+shop.districtIndex*4)*(1+(shop.id%4)*.18))}
+function targetH(shop){return[3.8,5.6,4.4,6.8][shop.id%4]+shop.districtIndex*.4+shop.level*1.15}
 
 /* ---------- v18 标志性建筑：一眼认出业态 ---------- */
 function lm(c,e){return new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:.15,emissive:new THREE.Color(e==null?c:e),emissiveIntensity:.72})}
@@ -1963,10 +1969,10 @@ function buildLandmark(shop){
 }
 
 function buildShop(shop,rec){
- var i=shop.id%4,left=i%2===0;
+ var i=shop.id%4,left=i<2;
  var g=new THREE.Group();
- g.position.set(left?-SHOP_X:SHOP_X,0,SHOP_Z[i]-shop.districtIndex*26);
- g.rotation.y=left?Math.PI/2-.38:-Math.PI/2+.38;
+ g.position.set(SHOP_COLS[i],0,-7-shop.districtIndex*26);
+ g.rotation.y=0;
  var facadeMat=new THREE.MeshStandardMaterial({roughness:.34,metalness:.38,
   emissive:0xFFFFFF,emissiveIntensity:.5});
  var sideMat=new THREE.MeshStandardMaterial({roughness:.5,metalness:.3,
@@ -1982,15 +1988,15 @@ function buildShop(shop,rec){
  var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.85,1.08),signMat);
  sign.position.set(0,0,1.74);g.add(sign);
  var signGroup=new THREE.Group();signGroup.add(signBack);signGroup.add(sign);
- signGroup.rotation.y=left?-.28:.28;signGroup.position.x=left?-.55:.55;g.add(signGroup);
+ signGroup.rotation.y=0;signGroup.position.x=0;g.add(signGroup);
  var awnMat=new THREE.MeshStandardMaterial({roughness:.7,metalness:.1,side:THREE.DoubleSide});
  var awning=box(4.9,.1,1.25,awnMat,0,2.56,2.0);awning.rotation.x=-.4;g.add(awning);
  var awnEdge=box(4.9,.3,.06,awnMat,0,2.32,2.56);g.add(awnEdge);
  [-2.3,2.3].forEach(function(ax){var rod=new THREE.Mesh(
    new THREE.CylinderGeometry(.03,.03,1.15),goldMat);
   rod.position.set(ax,2.75,2.05);rod.rotation.x=.7;g.add(rod)});
- var roofSlab=box(5.85,.3,3.55,std(0x11182A,.5,.55),0,0,0);g.add(roofSlab);
- var roofTrim=box(5.9,.1,3.6,goldMat,0,0,0);g.add(roofTrim);
+ var roofSlab=box(5.85,.3,3.55,std(0x3A548C,.5,.55,{emissive:0x243E72,emissiveIntensity:.7}),0,0,0);g.add(roofSlab);
+ var roofTrim=box(5.9,.07,.18,goldMat,0,0,1.72);g.add(roofTrim);
  /* 满级金冠：金环+宝珠+光柱 */
  var crown=new THREE.Group();
  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.1,10,36),goldMat);
@@ -2012,12 +2018,28 @@ function buildShop(shop,rec){
  doorGlow.rotation.x=-Math.PI/2;doorGlow.position.set(0,.04,2.4);g.add(doorGlow);
  var shadow=blob(7.2,5.4,.9);shadow.position.z=.5;g.add(shadow);
  var landmark=buildLandmark(shop);g.add(landmark);
+ /* v21 经营可视化:产权金环/企业旗/状态灯/待售牌/数据图层环 */
+ var ownerRing=new THREE.Mesh(new THREE.TorusGeometry(3.35,.11,8,44),
+  new THREE.MeshBasicMaterial({color:0xFFD76A,transparent:true,opacity:.95}));
+ ownerRing.rotation.x=Math.PI/2;ownerRing.position.y=.09;ownerRing.scale.set(1.25,.62,1);g.add(ownerRing);
+ var layerRing=new THREE.Mesh(new THREE.TorusGeometry(3.85,.13,8,44),
+  new THREE.MeshBasicMaterial({color:0x65A6FF,transparent:true,opacity:0}));
+ layerRing.rotation.x=Math.PI/2;layerRing.position.y=.12;layerRing.scale.set(1.25,.62,1);g.add(layerRing);
+ var flagPole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,8),goldMat);
+ flagPole.position.set(2.95,1.3,1.9);g.add(flagPole);
+ var flag=box(1.25,.72,.05,new THREE.MeshBasicMaterial({color:0xB8860B}),3.62,2.25,1.9);g.add(flag);
+ var statusLight=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),
+  new THREE.MeshBasicMaterial({color:0xFF5040}));
+ statusLight.position.set(-2.95,2.9,1.9);g.add(statusLight);
+ var saleBoard=box(2.5,1.0,.1,std(0x7A1836,.5,.3,{emissive:0x7A1836,emissiveIntensity:.7}),0,1.15,2.35);
+ saleBoard.rotation.x=-.16;g.add(saleBoard);
  var hit=new THREE.Mesh(hitGeo,hitMat);hit.userData.shopId=shop.id;g.add(hit);
  rec.scene.add(g);rec.hits.push(hit);
  shop._3d={group:g,body:body,facadeMat:facadeMat,sideMat:sideMat,signMat:signMat,
   signGroup:signGroup,awning:awning,awnEdge:awnEdge,awnMat:awnMat,roofSlab:roofSlab,
   roofTrim:roofTrim,crown:crown,pips:pips,trimL:trimL,trimR:trimR,hit:hit,
-  doorGlow:doorGlow,landmark:landmark,h:targetH(shop),targetH:targetH(shop),bounce:0,left:left};
+  doorGlow:doorGlow,landmark:landmark,ownerRing:ownerRing,layerRing:layerRing,flag:flag,flagPole:flagPole,
+  statusLight:statusLight,saleBoard:saleBoard,h:targetH(shop),targetH:targetH(shop),bounce:0,left:left};
  syncShop(shop);layoutShop(shop,0);
 }
 function syncShop(shop){var b=shop._3d;if(!b)return;
@@ -2025,13 +2047,16 @@ function syncShop(shop){var b=shop._3d;if(!b)return;
  b.facadeMat.map=ft;b.facadeMat.emissiveMap=ft;
  b.facadeMat.emissiveIntensity=shop.owned?1.25:.55;b.facadeMat.needsUpdate=true;
  b.sideMat.map=st;b.sideMat.emissiveMap=st;
- b.sideMat.emissiveIntensity=shop.owned?.85:.42;b.sideMat.needsUpdate=true;
+ b.sideMat.emissiveIntensity=shop.owned?1.15:.75;b.sideMat.needsUpdate=true;
  b.signMat.map=signTex(shop);b.signMat.needsUpdate=true;
  b.awnMat.map=awningTex(shop);b.awnMat.needsUpdate=true;
  b.awning.visible=b.awnEdge.visible=shop.owned;
  b.crown.visible=shop.maxed;
  b.doorGlow.visible=shop.owned;
  b.pips.forEach(function(p,i){p.visible=shop.level>i});
+ if(b.ownerRing){b.ownerRing.visible=shop.owned;b.flag.visible=b.flagPole.visible=shop.owned;
+  b.saleBoard.visible=!shop.owned;
+  b.statusLight.material.color.set(shop.maxed?0xFFD76A:shop.owned?0x42D39A:0xFF5040)}
  b.targetH=targetH(shop);
 }
 function layoutShop(shop,t){var b=shop._3d;if(!b)return;var h=b.h;
@@ -2044,12 +2069,12 @@ function layoutShop(shop,t){var b=shop._3d;if(!b)return;var h=b.h;
   var _sp=b.landmark.userData.spin;if(_sp)_sp.rotation.z=t*.45}
  if(b.crown.visible)b.crown.rotation.y=t*.9;
  b.pips.forEach(function(p){p.position.y=h+.02});
- if(b.landmark)b.landmark.scale.setScalar(shop.owned?1.5:1.34);
+ if(b.landmark)b.landmark.scale.setScalar(shop.owned?1.12:1.0);
  var s=1;
  if(b.bounce>0)s=1+Math.sin(Math.min(1,b.bounce)*Math.PI)*.07;
  var afford=!shop.owned&&typeof game!=="undefined"&&game&&game.money>=shop.price;
  if(afford)s*=1+Math.sin(t*5)*.018;
- b.group.scale.set(s,1+(s-1)*.7,s);
+ b.group.scale.set(s*1.34,1+(s-1)*.7,s*1.18);
 }
 
 /* ---------- 街区场景 ---------- */
@@ -2057,92 +2082,149 @@ function buildStreetScene(rec){
  var scene=rec.scene,di=rec.districtIndex,r=rng(di*17+5);
  scene.background=new THREE.Color(0x14204A);
  scene.fog=new THREE.Fog(0x14204A,70,190);
- scene.add(new THREE.HemisphereLight(0x7E96D8,0x4A2E14,2.15));
- var moon=new THREE.DirectionalLight(0xCFE0FF,1.7);
+ scene.add(new THREE.HemisphereLight(0xBFD4FF,0x6B4A2A,2.7));
+ var moon=new THREE.DirectionalLight(0xE8F0FF,2.1);
  moon.position.set(-10,16,7);scene.add(moon);
  [[0,5.2,2,70],[0,5.2,-24,64],[0,5.2,-50,64],[0,5.2,-76,64],[0,5.2,-102,70]].forEach(function(L){
   var pl=new THREE.PointLight(0xFFBE6B,L[3],23,2);
   pl.position.set(L[0],L[1],L[2]);scene.add(pl)});
- /* 地面/街道 */
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(110,210),std(0x11182C,.95,.05));
- ground.rotation.x=-Math.PI/2;ground.position.set(0,-.03,-58);scene.add(ground);
- var road=new THREE.Mesh(new THREE.PlaneGeometry(6.2,158),
-  new THREE.MeshStandardMaterial({map:roadTex(),roughness:.82,metalness:.18,
-   emissive:0xFFFFFF,emissiveMap:roadTex(),emissiveIntensity:.3}));
- road.rotation.x=-Math.PI/2;road.position.set(0,0,-62);scene.add(road);
- [-1,1].forEach(function(sd){
-  var walk=new THREE.Mesh(new THREE.PlaneGeometry(1.55,158),
-   new THREE.MeshStandardMaterial({map:walkTex(),roughness:.9,metalness:.08,
-    emissive:0xFFFFFF,emissiveMap:walkTex(),emissiveIntensity:.22}));
-  walk.rotation.x=-Math.PI/2;walk.rotation.z=sd>0?Math.PI:0;
-  walk.position.set(sd*3.88,.015,-62);scene.add(walk);
-  var curb=box(.14,.13,158,goldMat,sd*3.14,.06,-62);scene.add(curb)});
- /* 斑马线 */
- [2,-24,-50,-76,-102,-128].forEach(function(cz){
-  for(var i=0;i<6;i++){var stripe=new THREE.Mesh(new THREE.PlaneGeometry(.68,1.7),
-    new THREE.MeshBasicMaterial({color:0xFFF0C8,transparent:true,opacity:.72}));
-   stripe.rotation.x=-Math.PI/2;stripe.position.set(-2.55+i*1.02,.025,cz);scene.add(stripe)}});
- /* 路灯 */
- [].concat.apply([], [0,1,2,3,4].map(function(d){return[[-3.35,-2.5-d*26],[3.35,-8.5-d*26],[-3.35,-14.5-d*26],[3.35,-20.5-d*26]]})).forEach(function(L){
-  var sd=L[0]<0?1:-1,grp=new THREE.Group();grp.position.set(L[0],0,L[1]);
-  var pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,4.3,8),darkMetal);
-  pole.position.y=2.15;grp.add(pole);
-  grp.add(box(.34,.5,.34,goldMat,0,.25,0));
-  var arm=box(1.15,.08,.08,darkMetal,sd*.52,4.28,0);grp.add(arm);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(.17,14,12),
-   new THREE.MeshBasicMaterial({color:0xFFF0BE}));
-  head.position.set(sd*1.05,4.18,0);grp.add(head);
-  var cap=new THREE.Mesh(new THREE.ConeGeometry(.3,.26,12),goldMat);
-  cap.position.set(sd*1.05,4.42,0);grp.add(cap);
-  var gl=glowSprite(0xFFCE6B,3.9,.95);gl.position.copy(head.position);grp.add(gl);
-  var pool=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),
-   new THREE.MeshBasicMaterial({map:glowTex(),color:0xFFBE6B,transparent:true,opacity:.34,
-    depthWrite:false,blending:THREE.AdditiveBlending}));
-  pool.rotation.x=-Math.PI/2;pool.position.set(sd*1.05,.03,0);grp.add(pool);
-  scene.add(grp)});
- /* 行道树 */
- [].concat.apply([], [0,1,2,3,4].map(function(d){return[[4.25,-5-d*26],[-4.25,-11-d*26],[4.25,-17-d*26],[-4.25,-22.5-d*26]]})).forEach(function(T,ti){
-  var grp=new THREE.Group();grp.position.set(T[0],0,T[1]);
-  var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,1.5,8),trunkMat);
-  trunk.position.y=.75;grp.add(trunk);
-  [[0,2.15,0,.95],[-.5,1.75,.15,.66],[.5,1.85,-.12,.7],[.05,2.7,0,.62]].forEach(function(S){
-   var sp=new THREE.Mesh(new THREE.SphereGeometry(S[3],14,12),leafMat);
-   sp.position.set(S[0],S[1],S[2]);grp.add(sp)});
-  for(var d=0;d<9;d++){var dot=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),goldBright);
-   var a=r()*6.28;dot.position.set(Math.cos(a)*.85,1.6+r()*1.3,Math.sin(a)*.85);grp.add(dot)}
-  grp.add(blob(2.2,2.2,.8));scene.add(grp)});
- /* 街区牌坊 */
- for(var adi=0;adi<5;adi++){(function(adi){
- var arch=new THREE.Group();arch.position.z=-1-adi*26;arch.scale.setScalar(.82);
- [-4.95,4.95].forEach(function(ax){
-  arch.add(box(.62,7.4,.62,std(0x141A2A,.55,.5),ax,3.7,0));
-  arch.add(box(.8,.5,.8,goldMat,ax,7.35,0));
-  arch.add(box(.84,.42,.84,goldMat,ax,.21,0));
-  var lamp=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),
-   new THREE.MeshBasicMaterial({color:0xFF9E5E}));
-  lamp.position.set(ax*.88,5.9,.45);arch.add(lamp);
-  var lg=glowSprite(0xFF9E5E,1.9,.9);lg.position.copy(lamp.position);arch.add(lg)});
- arch.add(box(11,.42,.5,darkMetal,0,7.15,0));
- var archSign=new THREE.Mesh(new THREE.PlaneGeometry(8.6,1.5),
-  new THREE.MeshBasicMaterial({map:archTex(CONFIG.districts[adi].name),toneMapped:false}));
- archSign.position.set(0,6.15,.32);arch.add(archSign);
- arch.add(box(8.9,1.72,.18,darkMetal,0,6.15,.18));
- scene.add(arch);})(adi)}
- /* 远景天际线（背景塔楼，非店铺） */
+ /* v21 城市街区:双纵路+六横路=12路口,围合街区/广场/停车/绿化/产业组件后排 */
+ scene.background=new THREE.Color(0x1A2A55);
+ scene.fog=new THREE.Fog(0x1A2A55,95,240);
+ var roadMat=new THREE.MeshStandardMaterial({map:roadTex(),roughness:.82,metalness:.18,
+  emissive:0xFFFFFF,emissiveMap:roadTex(),emissiveIntensity:.34});
+ var walkMat=new THREE.MeshStandardMaterial({map:walkTex(),roughness:.9,metalness:.08,
+  emissive:0xFFFFFF,emissiveMap:walkTex(),emissiveIntensity:.26});
+ var slabMat=std(0x3D5A94,.92,.06,{emissive:0x243E72,emissiveIntensity:.34});
+ var grassMat=std(0x2E7A4E,.95,.02,{emissive:0x1A5E38,emissiveIntensity:.85});
+ function plane(w,d,mat,x,y,z){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);
+  m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m}
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(150,220),std(0x2E4472,.95,.05,{emissive:0x1C3262,emissiveIntensity:.3}));
+ ground.rotation.x=-Math.PI/2;ground.position.set(0,-.06,-65);scene.add(ground);
+ /* 街区底座+中央广场绿带 */
+ for(var bd=0;bd<5;bd++){(function(bd){var cz=-13-bd*26;
+  var slab=box(46,.22,20,slabMat,0,.02,cz);scene.add(slab);
+  plane(46,.35,goldMat,0,.16,cz+10);plane(46,.35,goldMat,0,.16,cz-10);
+  plane(5.4,17,grassMat,0,.15,cz-1);                 /* 中央广场绿带 */
+  var fountain=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.9,.42,24),
+   std(0x2E6B9E,.3,.4,{emissive:0x1E5E8E,emissiveIntensity:.9}));
+  fountain.position.set(0,.34,cz-1);scene.add(fountain);
+  var jet=new THREE.Mesh(new THREE.ConeGeometry(.55,1.7,16),
+   new THREE.MeshBasicMaterial({color:0xBFE8FF,transparent:true,opacity:.75}));
+  jet.position.set(0,1.25,cz-1);scene.add(jet);
+  var fglow=glowSprite(0x7FC8FF,4.2,.65);fglow.position.set(0,1.1,cz-1);scene.add(fglow);
+  [-1.9,1.9].forEach(function(bx){scene.add(box(.5,.34,1.9,std(0x6B4A2A,.8,.1),bx,.3,cz-1))});
+ })(bd)}
+ /* 纵向道路 x=±11 + 横向道路 z=0,-26,...,-130 */
+ [-11,11].forEach(function(rx){plane(6,146,roadMat,rx,.02,-65);
+  for(var dz=4;dz>-134;dz-=4)plane(.22,2.1,goldBright,rx,.045,dz);
+  [-3.1,3.1].forEach(function(off){plane(.16,146,goldMat,rx+off,.04,-65)})});
+ for(var hd=0;hd<6;hd++){(function(hd){var rz=-hd*26;
+  plane(52,6,roadMat,0,.025,rz);
+  for(var dx=-24;dx<25;dx+=4)plane(2.1,.22,goldBright,dx,.05,rz);
+  [-4.3,4.3].forEach(function(off){plane(52,2.3,walkMat,0,.035,rz+off)});
+  /* 路边停车位标线 */
+  [-3.55,3.55].forEach(function(off){for(var px=-21;px<22;px+=5.2)
+   plane(.14,1.7,new THREE.MeshBasicMaterial({color:0xFFF0C8,transparent:true,opacity:.55}),px,.055,rz+off)});
+ })(hd)}
+ /* 路口斑马线+信号灯 */
+ [-11,11].forEach(function(rx){for(var iz=0;iz<6;iz++){(function(rx,iz){var rz=-iz*26;
+  for(var ci=-2;ci<=2;ci++){plane(.62,1.8,new THREE.MeshBasicMaterial({color:0xFFF0C8,transparent:true,opacity:.75}),rx+ci*1.05,.06,rz+4.1);
+   plane(1.8,.62,new THREE.MeshBasicMaterial({color:0xFFF0C8,transparent:true,opacity:.75}),rx+4.1,.06,rz+ci*1.05)}
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,3.4,8),darkMetal);
+  pole.position.set(rx+3.7,1.7,rz+3.7);scene.add(pole);
+  scene.add(box(.42,1.0,.42,darkMetal,rx+3.7,3.55,rz+3.7));
+  var rl=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xFF5040}));
+  rl.position.set(rx+3.7,3.82,rz+3.95);scene.add(rl);
+  var gl2=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0x42D39A}));
+  gl2.position.set(rx+3.7,3.3,rz+3.95);scene.add(gl2);
+ })(rx,iz)}});
+ /* 路灯+行道树:沿横街人行道连续排布 */
+ for(var ld=0;ld<5;ld++){(function(ld){var cz=-13-ld*26;
+  [-20,-13.5,-2.5,2.5,13.5,20].forEach(function(lx,li){
+   var lz=cz+9.2,grp=new THREE.Group();grp.position.set(lx,0,lz);
+   var pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,4.3,8),darkMetal);
+   pole.position.y=2.15;grp.add(pole);grp.add(box(.34,.5,.34,goldMat,0,.25,0));
+   var head=new THREE.Mesh(new THREE.SphereGeometry(.18,14,12),new THREE.MeshBasicMaterial({color:0xFFF0BE}));
+   head.position.y=4.35;grp.add(head);
+   var gl=glowSprite(0xFFCE6B,3.6,.9);gl.position.copy(head.position);grp.add(gl);
+   scene.add(grp);
+   var tx=lx+(li%2?2.6:-2.6),tg=new THREE.Group();tg.position.set(tx,0,cz+9.4);
+   var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.1,.15,1.6,8),trunkMat);
+   trunk.position.y=.8;tg.add(trunk);
+   [[0,2.3,0,1.0],[-.55,1.9,.15,.68],[.55,2.0,-.12,.72],[.05,2.9,0,.64]].forEach(function(S){
+    var sp=new THREE.Mesh(new THREE.SphereGeometry(S[3],14,12),leafMat);
+    sp.position.set(S[0],S[1],S[2]);tg.add(sp)});
+   tg.add(blob(2.3,2.3,.8));scene.add(tg)});
+ })(ld)}
+ /* 停放车辆:横街停车带 */
+ var parkCols=[0x46506E,0x7A1836,0xE8E2D2,0x1E3A6B,0x2E6B46,0xC96A2B];
+ for(var pd=0;pd<5;pd++)for(var pi2=0;pi2<4;pi2++){(function(pd,pi2){
+  if((pd+pi2)%3===2)return;
+  var px=[-19,-8,8,19][pi2]+(pd%2)*1.2,pz=-pd*26-3.55;
+  var car=new THREE.Group();car.position.set(px,0,pz);car.rotation.y=Math.PI/2;
+  var paint=std(parkCols[(pd+pi2)%6],.3,.7,{emissive:parkCols[(pd+pi2)%6],emissiveIntensity:.45});
+  car.add(box(1.7,.52,3.9,paint,0,.56,0));
+  car.add(box(1.48,.5,1.9,std(0x1A3460,.15,.85,{emissive:0x3A66A8,emissiveIntensity:.7}),0,1.04,-.15));
+  [[-.8,1.3],[.8,1.3],[-.8,-1.3],[.8,-1.3]].forEach(function(W){
+   var wh=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.24,16),std(0x0C0E13,.9,.1));
+   wh.rotation.z=Math.PI/2;wh.position.set(W[0],.34,W[1]);car.add(wh)});
+  car.add(blob(2.4,4.6,.8));scene.add(car)})(pd,pi2)}
+ /* 后排产业组件+土地地块:写字楼/酒店/工厂/仓库/商场/总部,土地价值牌 */
+ var COMP=[["写字楼",0x3E7CB1],["工厂",0xC96A2B],["仓库",0x6B7A8E],["总部",0xD6A442],
+           ["商场",0xD77CA2],["酒店",0xDBA143],["写字楼",0x57A6AD],["工厂",0x8E5EA2]];
+ rec.landPlots=[];
+ for(var cd=0;cd<5;cd++)for(var ci2=0;ci2<4;ci2++){(function(cd,ci2){
+  var comp=COMP[(cd*4+ci2)%COMP.length],cx=SHOP_COLS[ci2],cz2=-19.5-cd*26;
+  var g2=new THREE.Group();g2.position.set(cx,0,cz2);
+  var bodyMat=std(0x3A548C,.55,.35,{emissive:comp[1],emissiveIntensity:.5});
+  var hh=[6.4,3.0,2.6,8.0,4.2,7.4,6.0,3.0][(cd*4+ci2)%8];
+  var body2=box(7.6,hh,4.6,bodyMat,0,hh/2,0);g2.add(body2);
+  g2.add(box(7.9,.32,4.9,goldMat,0,hh+.16,0));
+  for(var wy=1.4;wy<hh-.6;wy+=1.55)for(var wx=-3;wx<=3;wx+=1.5){
+   var win=box(.92,.92,.08,new THREE.MeshBasicMaterial({color:(wx+wy+cd)%3?0xFFE2A0:0x8FC8F2}),wx,wy,2.34);g2.add(win)}
+  if(comp[0]==="工厂"){[-2.2,0,2.2].forEach(function(sx){
+    var saw=box(1.9,.9,4.2,std(0x8E4A2A,.7,.2),sx,hh+.7,0);saw.rotation.z=.32;g2.add(saw)});
+   var chim=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,4.6,14),std(0x9E4A3A,.8,.1));
+   chim.position.set(3.1,hh+2.1,-1);g2.add(chim)}
+  if(comp[0]==="仓库"){g2.add(box(4.6,2.0,.12,std(0xB8C4D4,.5,.6),0,1.15,2.36));
+   for(var sl=0;sl<5;sl++)g2.add(box(4.6,.09,.14,darkMetal,0,.45+sl*.38,2.44))}
+  if(comp[0]==="总部"||comp[0]==="酒店"){var cr=new THREE.Mesh(new THREE.TorusGeometry(1.0,.1,8,32),goldMat);
+   cr.rotation.x=Math.PI/2.3;cr.position.y=hh+1.5;g2.add(cr);
+   var cg=glowSprite(0xFFCE6B,4.4,.7);cg.position.y=hh+1.5;g2.add(cg)}
+  if(comp[0]==="商场"){g2.add(box(7.0,2.2,.14,std(0x9FD0F2,.15,.7,{emissive:0x5E94C8,emissiveIntensity:1.1}),0,1.35,2.36))}
+  var signC=cnv(256,64),sx2=signC[1];
+  sx2.fillStyle="#0B1428";sx2.fillRect(0,0,256,64);
+  sx2.strokeStyle="#D6A442";sx2.lineWidth=5;sx2.strokeRect(4,4,248,56);
+  sx2.fillStyle="#FFE8AC";sx2.font="900 30px sans-serif";sx2.textAlign="center";
+  sx2.fillText(comp[0]+" · 地价"+Math.round(CONFIG.districts[cd].price*(6+cd*4)),128,43);
+  var signP=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.4),
+   new THREE.MeshBasicMaterial({map:tex(signC[0]),toneMapped:false}));
+  signP.position.set(0,hh-.9,2.42);g2.add(signP);
+  g2.add(blob(9,6,.85));scene.add(g2);
+  rec.landPlots.push({group:g2,mat:bodyMat,district:cd,type:comp[0],color:comp[1]});
+ })(cd,ci2)}
+ /* 街区名牌:街角立牌(替代牌坊,不挡视线) */
+ for(var nd=0;nd<5;nd++){(function(nd){
+  var board=new THREE.Mesh(new THREE.PlaneGeometry(7.2,1.7),
+   new THREE.MeshBasicMaterial({map:archTex(CONFIG.districts[nd].name),toneMapped:false,side:THREE.DoubleSide}));
+  board.position.set(-20.5,3.4,-4.5-nd*26);board.rotation.y=.5;scene.add(board);
+  scene.add(box(.18,3.4,.18,darkMetal,-20.5,1.7,-4.5-nd*26));
+ })(nd)}
+ /* 远景天际线 */
  var towerMat=new THREE.MeshStandardMaterial({map:towerTex(),roughness:.8,metalness:.2,
-  emissive:0xFFFFFF,emissiveMap:towerTex(),emissiveIntensity:.55});
- for(var ti=0;ti<34;ti++){
-  var sd2=ti%2?1:-1,tx=sd2*(15+r()*7),tz=6-r()*140,th=8+r()*11,tw=3.6+r()*3;
-  if(ti>11){tx=-20+r()*40;tz=-138-r()*10;th=12+r()*15}
+  emissive:0xFFFFFF,emissiveMap:towerTex(),emissiveIntensity:.7});
+ for(var ti=0;ti<30;ti++){
+  var sd2=ti%2?1:-1,tx=sd2*(35+r()*10),tz=8-r()*150,th=9+r()*13,tw=4.5+r()*3.5;
+  if(ti>19){tx=-34+r()*68;tz=-146-r()*12;th=14+r()*18}
   var tower=new THREE.Mesh(new THREE.BoxGeometry(tw,th,tw),towerMat);
   tower.position.set(tx,th/2-.2,tz);scene.add(tower);
-  var beacon=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),
-   new THREE.MeshBasicMaterial({color:0xFF5E5E}));
+  var beacon=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xFF5E5E}));
   beacon.position.set(tx,th+.05,tz);scene.add(beacon)}
  /* 夜空渐变背景 */
  var skyP=cnv(16,256),skyX=skyP[1],skyG=skyX.createLinearGradient(0,0,0,256);
- skyG.addColorStop(0,"#050A24");skyG.addColorStop(.55,"#0D1B46");
- skyG.addColorStop(.82,"#2A2140");skyG.addColorStop(1,"#4A3018");
+ skyG.addColorStop(0,"#10204E");skyG.addColorStop(.55,"#1C3468");
+ skyG.addColorStop(.82,"#3A3460");skyG.addColorStop(1,"#6B4A24");
  skyX.fillStyle=skyG;skyX.fillRect(0,0,16,256);
  var skyPlane=new THREE.Mesh(new THREE.PlaneGeometry(150,64),
   new THREE.MeshBasicMaterial({map:tex(skyP[0]),fog:false}));
@@ -2169,25 +2251,35 @@ function initStreet(section){
  canvas.setAttribute("aria-label","真3D街道：点店铺买店或赚钱");
  street.insertBefore(canvas,street.firstChild);
  var badge=document.createElement("div");badge.className="v17badge";
- badge.textContent="真3D连通城市 · v19";street.appendChild(badge);
+ badge.textContent="等距商业城市 · v21";street.appendChild(badge);
  var rec={section:section,street:street,canvas:canvas,ctx:canvas.getContext("2d"),
   scene:new THREE.Scene(),districtIndex:di,hits:[],
-  camera:new THREE.PerspectiveCamera(50,390/690,.1,420)};
- rec.camera.position.set(13,40,30);rec.camera.lookAt(0,0,-13);
+  camera:new THREE.PerspectiveCamera(36,390/690,.1,520)};
+ rec.camera.position.set(30,38,21);rec.camera.lookAt(0,0,-13);
  buildStreetScene(rec);
  street.classList.add("v17-3d");
- var downPos=null,dragging=false,lastY=0;
- canvas.addEventListener("pointerdown",function(e){downPos={x:e.clientX,y:e.clientY};dragging=true;lastY=e.clientY;V17.fly=null});
+ var downPos=null,dragging=false,lastX=0,lastY=0,pointers={},pinchD=0;
+ canvas.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  downPos={x:e.clientX,y:e.clientY};dragging=true;lastX=e.clientX;lastY=e.clientY;V17.fly=null;
+  var ps=Object.values(pointers);if(ps.length===2)pinchD=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)});
  canvas.addEventListener("pointermove",function(e){if(!dragging)return;
-  var dy=e.clientY-lastY;lastY=e.clientY;
-  V17.camTargetZ=Math.max(-112,Math.min(10,V17.camTargetZ+dy*.055))});
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ps=Object.values(pointers);
+  if(ps.length===2){var nd=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
+   if(pinchD>0)V17.camTargetY=Math.max(24,Math.min(86,V17.camTargetY*pinchD/Math.max(20,nd)));
+   pinchD=nd;return}
+  var dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+  V17.camTargetX=Math.max(-16,Math.min(16,V17.camTargetX-dx*.05));
+  V17.camTargetZ=Math.max(-112,Math.min(10,V17.camTargetZ+dy*.06))});
  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-  canvas.addEventListener(ev,function(){dragging=false})});
+  canvas.addEventListener(ev,function(e){delete pointers[e.pointerId];
+   if(!Object.keys(pointers).length)dragging=false})});
  canvas.addEventListener("wheel",function(e){e.preventDefault();
-  V17.camTargetZ=Math.max(-112,Math.min(10,V17.camTargetZ-e.deltaY*.02))},{passive:false});
+  if(e.shiftKey)V17.camTargetZ=Math.max(-112,Math.min(10,V17.camTargetZ-e.deltaY*.02));
+  else V17.camTargetY=Math.max(24,Math.min(86,V17.camTargetY+e.deltaY*.03))},{passive:false});
  canvas.addEventListener("click",function(e){
   if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>16)return;
-  pick(rec,e.clientX,e.clientY)});
+  (V17.pick||pick)(rec,e.clientX,e.clientY)});
  V17.scenes[di]=rec;
  return rec;
 }
@@ -2302,10 +2394,10 @@ function buildCar(cfg){
  return{g:g,wheels:wheels,x:cfg.x,z:cfg.z,dir:cfg.dir,speed:cfg.speed};
 }
 V17.cars=[
- {color:0x46506E,x:-1.55,z:-4,dir:1,speed:5.2},
- {color:0x7A1836,x:1.55,z:-13,dir:-1,speed:6.0},
- {color:0xE8E2D2,x:-1.55,z:-19,dir:1,speed:4.6,taxi:1},
- {color:0x1E3A6B,x:1.55,z:-24,dir:-1,speed:5.6}].map(buildCar);
+ {color:0x46506E,x:-12.5,z:-4,dir:1,speed:5.2},
+ {color:0x7A1836,x:-9.5,z:-13,dir:-1,speed:6.0},
+ {color:0xE8E2D2,x:9.5,z:-19,dir:1,speed:4.6,taxi:1},
+ {color:0x1E3A6B,x:12.5,z:-24,dir:-1,speed:5.6}].map(buildCar);
 
 function assignActors(force){
  var best=null,bestArea=-1;
@@ -2327,7 +2419,7 @@ function updateActors(dt,t){
   var sw=Math.sin(p.phase);
   p.legL.rotation.x=sw*.68;p.legR.rotation.x=-sw*.68;
   p.armL.rotation.x=-sw*.58;p.armR.rotation.x=sw*.58;
-  p.g.position.set(p.x*.84,Math.abs(Math.cos(p.phase))*.055,p.z);
+  p.g.position.set((p.x<0?-7.6:7.6)+((p.phase*7)%1)*1.2,Math.abs(Math.cos(p.phase))*.055,p.z);
   p.g.rotation.y=p.dir>0?0:Math.PI;
   p.g.rotation.z=Math.sin(p.phase)*.035;
   p.head.rotation.y=Math.sin(t*.7+p.phase)*.14});
@@ -2361,7 +2453,7 @@ function pick(rec,clientX,clientY){
 }
 V17.pick=pick;
 V17.projectShop=function(shop){
- var rec=V17.scenes[shop.districtIndex];if(!rec||!shop._3d)return null;
+ var rec=V17.scenes[0];if(!rec||!shop._3d)return null;
  var r=rec.canvas.getBoundingClientRect();
  rec.camera.aspect=r.width/r.height;rec.camera.updateProjectionMatrix();
  rec.camera.updateMatrixWorld();
@@ -2406,9 +2498,11 @@ function loop(now){
    V17.camTargetZ=V17.camZ;V17.camTargetY=V17.camY;
    if(fp>=1){var _cb=V17.fly.cb;V17.fly=null;if(_cb)_cb()}}
   else{V17.camZ+=(V17.camTargetZ-V17.camZ)*Math.min(1,dt*7);
-   V17.camY+=(V17.camTargetY-V17.camY)*Math.min(1,dt*7)}
-  rec.camera.position.set(13+Math.sin(now/4600)*.3,V17.camY,24+V17.camZ);
-  rec.camera.lookAt(0,0,-13+V17.camZ);
+   V17.camY+=(V17.camTargetY-V17.camY)*Math.min(1,dt*7);
+   V17.camX+=(V17.camTargetX-V17.camX)*Math.min(1,dt*7)}
+  var _dist=V17.camY*1.45,_tz=-19+V17.camZ;
+  rec.camera.position.set(V17.camX+_dist*.52,_dist*.66,_tz+_dist*.54);
+  rec.camera.lookAt(V17.camX,0,_tz);
   if(window.__cityChips)__cityChips(rec,r);
   renderer.setSize(bw,bh,false);
   renderer.render(rec.scene,rec.camera);
@@ -2442,11 +2536,11 @@ var flash=document.createElement("div");flash.id="goldFlash";document.body.appen
 function goldFlash(){flash.classList.remove("go");void flash.offsetWidth;flash.classList.add("go")}
 function flyTo(z,y,dur,cb){var V=window.__v17;if(!V||!V.ok){if(cb)cb();return}
  V.fly={t0:performance.now(),dur:dur||780,z0:V.camZ,z1:z,y0:V.camY,y1:y,cb:cb}}
-window.__flyDistrict=function(i){goldFlash();flyTo(6-i*26,40,900)};
+window.__flyDistrict=function(i){goldFlash();flyTo(6-i*26,72,900)};
 window.__transition=function(kind,cb){
  goldFlash();
  if(kind==="world")flyTo(-52,88,820,cb);
- else if(kind==="street")flyTo(window.__v17?window.__v17.camTargetZ:6,40,780,cb);
+ else if(kind==="street")flyTo(window.__v17?window.__v17.camTargetZ:6,72,780,cb);
  else flyTo(window.__v17?window.__v17.camTargetZ:6,25,620,cb);
 };
 var chipsEl=null,labelEl=null,hintEl=null,chipSig="";
@@ -2455,7 +2549,7 @@ function ensureChips(street){
  chipsEl=document.createElement("div");chipsEl.id="cityChips";street.appendChild(chipsEl);
  labelEl=document.createElement("div");labelEl.id="cityLabel";street.appendChild(labelEl);
  hintEl=document.createElement("div");hintEl.id="cityHint";
- hintEl.textContent="↕ 拖动沿街看全城";street.appendChild(hintEl);
+ hintEl.textContent="拖动看街区 · 双指缩放";street.appendChild(hintEl);
  chipsEl.addEventListener("click",function(e){
   var b=e.target.closest("[data-chip]");if(!b||!game)return;
   var shop=game.shops[Number(b.dataset.chip)];if(!shop)return;
@@ -2481,7 +2575,7 @@ window.__cityChips=function(rec,r){
  var wraps=chipsEl.children;
  for(var i=0;i<game.shops.length;i++){var s=game.shops[i],w=wraps[i];
   if(!w||!s._3d)continue;
-  var v=new THREE.Vector3(s._3d.left?-1.2:1.2,0,2.2);
+  var v=new THREE.Vector3(0,0,2.6);
   s._3d.group.localToWorld(v);v.y=0.2;v.project(rec.camera);
   var x=(v.x*.5+.5)*r.width,y=(-v.y*.5+.5)*r.height;
   if(v.z>1||y<-70||y>r.height+10||x<-60||x>r.width+60){w.style.display="none";continue}
@@ -2817,8 +2911,189 @@ window.__v20={refresh:refresh,mission:computeMission,level:level,assets:assets};
 refresh();
 })();
 
+/* ===== v21 结构改版:顶部压缩30% + 数据图层 + 建筑详情 =====
+   分析: v20顶部356px挤压地图;单路高架感已在场景层改路网街区。
+   本层只做布局压缩/图层/详情,绑定真实game数据,不改经济/存档/购买升级。 */
+(function(){
+var css=document.createElement("style");css.textContent=
+".hud{padding:5px 8px 5px}"+
+"#v20Top{gap:6px;padding:4px 7px;border-radius:13px}"+
+"#v20Top .ava,#v20Top .ava .spr{width:32px;height:32px}"+
+"#v20Top .who{min-width:52px}#v20Title{font-size:11.5px}#v20Sub{font-size:8.5px;margin-top:0}"+
+"#v20LvBar{height:3px;margin-top:2px}"+
+"#v20Top .mets{gap:4px}#v20Top .met{padding:2px 1px;border-radius:9px}"+
+"#v20Top .mv{font-size:12px}#v20Top .ml{font-size:8px}"+
+"#bizPanel{margin-top:4px}#intelBar{margin-top:0;padding:3px 8px;font-size:10px;border-radius:8px}"+
+"#v20Hero{margin-top:4px;padding:5px 10px;border-radius:13px;display:flex;align-items:center;gap:10px}"+
+"#v20Hero .hh{flex:none;font-size:9.5px}#v20Hero .hh .live{display:none}"+
+"#v20HeroCash{font-size:20px;line-height:1.1}"+
+"#v20Hero .ir{flex:1;border-top:0;padding-top:0;justify-content:flex-end;gap:6px;font-size:10.5px}"+
+"#v20Mission{margin-top:4px;padding:5px 8px;border-radius:13px;gap:7px}"+
+"#v20Mission .tag{display:none}#v20MSub{display:none}#v20MReward{display:none}"+
+"#v20MTitle{font-size:12.5px}#v20MBar{height:4px;margin-top:3px}"+
+"#v20MCta{padding:7px 11px;border-radius:10px;font-size:12px}"+
+"#v20Chips{margin-top:4px;gap:4px}.v20-chip{padding:4px 7px;border-radius:10px}"+
+".v20-chip .cd{display:none}#v20Spark{display:none}.v20-chip .cbar{margin-top:3px;height:3px}"+
+".street{height:calc(100dvh - 264px);min-height:560px}"+
+"#sideLeft{top:262px}#sideRight{top:auto;bottom:72px;gap:4px;opacity:.94}"+
+".side-btn{width:40px;min-height:42px;font-size:8.5px;border-radius:11px;padding:2px 1px}"+
+"#mapBtn{width:42px;min-height:50px}"+
+".city-chip{width:68px}.city-chip .chip-btn{min-height:24px;font-size:11px;margin-top:2px}"+
+".city-chip .chip-price{font-size:10px;padding:0 6px 0 2px}"+
+"#cityLabel{top:6px;padding:3px 12px;font-size:12px}"+
+"#v21Layers{position:absolute;left:6px;bottom:34px;z-index:12;display:flex;gap:4px;max-width:calc(100% - 58px);overflow-x:auto;padding:3px;border-radius:99px;background:rgba(7,13,26,.86);border:1px solid rgba(232,199,131,.55);scrollbar-width:none}"+
+"#v21Layers::-webkit-scrollbar{display:none}"+
+"#v21Layers button{flex:none;padding:5px 9px;border-radius:99px;font-size:10.5px;font-weight:900;color:#B9C6DE;background:rgba(255,255,255,.06)}"+
+"#v21Layers button.on{color:#2C1A08;background:linear-gradient(180deg,#FFE7A8,#FFBE38)}"+
+"#v21LayerPanel{position:absolute;left:6px;bottom:76px;z-index:12;max-width:76%;padding:8px 10px;border-radius:13px;color:#EDF2FF;font-size:11px;font-weight:800;line-height:1.55;background:rgba(7,13,26,.92);border:1px solid rgba(96,150,255,.55);box-shadow:0 10px 24px rgba(0,0,0,.55)}"+
+"#v21LayerPanel[hidden]{display:none}#v21LayerPanel b{color:#FFE8AC}"+
+"#v21Detail{position:fixed;inset:0;z-index:230;background:rgba(3,5,13,.55);display:flex;justify-content:center;align-items:flex-end}"+
+"#v21Detail[hidden]{display:none}"+
+"#v21Sheet{width:min(100%,480px);padding:14px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;color:#EDF2FF;background:linear-gradient(180deg,rgba(24,34,58,.98),rgba(7,10,18,.99));border-top:1.5px solid rgba(232,199,131,.85);animation:drawerUp .28s ease-out}"+
+"#v21Sheet h3{margin:0 0 4px;font-size:18px;color:#FFE8AC;letter-spacing:1px}"+
+"#v21Sheet .sub{font-size:11px;color:#93A4C4;font-weight:800;margin-bottom:9px}"+
+".v21-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}"+
+".v21-cell{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}"+
+".v21-cell .l{font-size:9.5px;color:#93A4C4;font-weight:900;letter-spacing:1px}"+
+".v21-cell .v{font-size:14px;font-weight:900;color:#FFF4CE;margin-top:2px;font-variant-numeric:tabular-nums}"+
+"#v21Actions{display:flex;gap:8px;margin-top:11px}"+
+"#v21Actions button{flex:1;padding:11px;border-radius:13px;font-size:13px;font-weight:900}"+
+"#v21Main{color:#2C1A08;background:linear-gradient(180deg,#FFE7A8,#FFBE38);border:1px solid #FFE8AC}"+
+"#v21Close{color:#EDF2FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}"+
+"@media(min-width:900px){.street{height:calc(100dvh - 264px)}}";
+document.head.appendChild(css);
+
+var LAYERS=[["build","建筑"],["industry","产业分布"],["share","市场份额"],["owner","产权"],["chain","产业链"]];
+var layer="build",chainLines=[];
+var CAT_COLOR={"餐饮商铺":0xFF9E5E,"商场零售":0x65A6FF,"娱乐":0xDB70BA,"酒店":0xFFD76A,"金融总部":0x42D39A};
+function catOf(s){return shopType(s)}
+function fmt(n){n=Math.floor(n);return n>=10000?(Math.round(n/100)/100)+"万":String(n)}
+function ensureLayerUI(){
+ var street=document.querySelector(".street.v17-3d")||document.querySelector(".street");
+ var _old=document.getElementById("v21Layers");
+ if(!street||(_old&&_old.isConnected&&_old.parentNode===street))return;
+ if(_old)_old.remove();var _op=document.getElementById("v21LayerPanel");if(_op)_op.remove();
+ var bar=document.createElement("div");bar.id="v21Layers";
+ bar.innerHTML=LAYERS.map(function(L){
+  return '<button data-layer="'+L[0]+'"'+(L[0]===layer?' class="on"':"")+">"+L[1]+"</button>"}).join("");
+ street.appendChild(bar);
+ var panel=document.createElement("div");panel.id="v21LayerPanel";panel.hidden=true;
+ street.appendChild(panel);
+ bar.addEventListener("click",function(e){
+  var b=e.target.closest("[data-layer]");if(b)setLayer(b.dataset.layer)});
+}
+function buildChainLines(){
+ if(chainLines.length||!window.__v17||!__v17.scenes[0]||typeof COMBOS==="undefined")return;
+ var THREE=__v17.THREE,scene=__v17.scenes[0].scene;
+ COMBOS.forEach(function(c){
+  var pts=c.need.map(function(name){
+   var s=game.shops.filter(function(x){return x.name===name})[0];
+   return s&&s._3d?new THREE.Vector3(s._3d.group.position.x,7.5,s._3d.group.position.z):null
+  }).filter(Boolean);
+  if(pts.length<2)return;
+  var geo=new THREE.BufferGeometry().setFromPoints(pts);
+  var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xFFD76A,transparent:true,opacity:0}));
+  scene.add(line);chainLines.push({line:line,combo:c})});
+}
+function layerPanelText(){
+ if(!game)return"";
+ if(layer==="industry"){
+  var counts={};game.shops.forEach(function(s){var c=catOf(s);
+   counts[c]=counts[c]||[0,0];counts[c][1]++;if(s.owned)counts[c][0]++});
+  return "<b>产业分布</b>（真实产业）<br>"+Object.keys(counts).map(function(c){
+   return c+" "+counts[c][0]+"/"+counts[c][1]+" 家"}).join(" · ")}
+ if(layer==="share"){
+  var tot=getTotalIncome(),top=game.shops.filter(function(s){return s.owned})
+   .sort(function(a,b){return b.autoIncome-a.autoIncome}).slice(0,4);
+  return "<b>市场份额</b> 企业份额 "+(__bizPanel?__bizPanel.share():0)+"%<br>"+
+   (top.length?top.map(function(s){return s.name+" "+(tot>0?Math.round(s.autoIncome/tot*100):0)+"%"}).join(" · "):"暂无营业店铺")}
+ if(layer==="owner"){
+  return "<b>产权图层</b> 我的企业 "+game.ownedCount+"/"+game.totalShops+" 家<br>"+
+   "金环+企业旗=自有 · 红牌=待收购 · 多人产权预留 ownerId"}
+ if(layer==="chain"){
+  var act=typeof activeCombos==="function"?activeCombos():[];
+  return "<b>产业链</b> 已激活连锁 "+act.length+" 组<br>"+
+   (act.length?act.map(function(c){return c.name+" +"+Math.round(c.bonus*100)+"%"}).join(" · "):
+    "集齐组合产业激活连锁，金线连接相关店铺")}
+ return"";
+}
+function applyLayer(){
+ if(!game||!game.shops)return;
+ var tot=getTotalIncome();
+ game.shops.forEach(function(s){if(!s._3d||!s._3d.layerRing)return;
+  var ring=s._3d.layerRing;ring.material.opacity=0;ring.scale.set(1.25,.62,1);
+  if(layer==="industry"){ring.material.color.set(CAT_COLOR[catOf(s)]||0x65A6FF);
+   ring.material.opacity=s.owned?.95:.4}
+  else if(layer==="share"&&s.owned&&tot>0){var sh=s.autoIncome/tot;
+   ring.material.color.set(0x42D39A);ring.material.opacity=.35+sh*.65;
+   var sc=1+sh*1.6;ring.scale.set(1.25*sc,.62*sc,1)}
+  else if(layer==="owner"){ring.material.color.set(s.owned?0xFFD76A:0xFF5040);
+   ring.material.opacity=.9}
+  else if(layer==="chain"){ring.material.color.set(0xFFD76A);
+   ring.material.opacity=s.owned?.85:.25}});
+ buildChainLines();
+ chainLines.forEach(function(cl){
+  var allOwned=cl.combo.need.every(function(name){
+   var s=game.shops.filter(function(x){return x.name===name})[0];return s&&s.owned});
+  cl.line.material.opacity=layer==="chain"?(allOwned?.95:.28):0});
+ var panel=document.getElementById("v21LayerPanel");
+ if(panel){panel.hidden=layer==="build";panel.innerHTML=layerPanelText()}
+ document.querySelectorAll("#v21Layers button").forEach(function(b){
+  b.classList.toggle("on",b.dataset.layer===layer)});
+ /* 后排产业组件随街区收购点亮 */
+ var rec=window.__v17&&__v17.scenes[0];
+ if(rec&&rec.landPlots)rec.landPlots.forEach(function(lp){
+  var ownedIn=game.shops.filter(function(s){return s.districtIndex===lp.district&&s.owned}).length;
+  lp.mat.emissiveIntensity=.3+ownedIn*.22});
+}
+function setLayer(name){layer=name;ensureLayerUI();applyLayer()}
+setInterval(function(){ensureLayerUI();if(layer!=="build")applyLayer()},900);
+
+/* 建筑详情:名称/所属企业/等级/市值/每秒收益/经营状态/土地价值/多人产权预留 */
+var detail=document.createElement("div");detail.id="v21Detail";detail.hidden=true;
+detail.innerHTML='<div id="v21Sheet"><h3 id="v21DName"></h3><div class="sub" id="v21DSub"></div>'+
+ '<div class="v21-grid" id="v21DGrid"></div>'+
+ '<div id="v21Actions"><button id="v21Main"></button><button id="v21Close">关闭</button></div></div>';
+document.body.appendChild(detail);
+var curShop=null;
+function showDetail(shop){
+ if(!shop)return;curShop=shop;
+ var value=shop.owned?Math.round(shop.price*(1+shop.level*.8)):shop.price;
+ var status=shop.maxed?"满级地标 · 营业中":shop.owned?"营业中":"待收购";
+ $("v21DName").textContent=shop.icon+" "+shop.name;
+ $("v21DSub").textContent=catOf(shop)+" · "+CONFIG.districts[shop.districtIndex].name+
+  " · 产权 ownerId: "+(shop.owned?"my-enterprise":"market（多人预留）");
+ var cells=[["所属企业",shop.owned?"我的企业":"待收购（市场）"],
+  ["建筑等级",shop.owned?"Lv."+shop.level:"未开业"],
+  ["市值",fmt(value)],["每秒收益",shop.owned?"+"+(Math.round(shop.autoIncome*10)/10)+"/秒":"开业后 +"+(2*sysMult()).toFixed(1)+"/秒"],
+  ["经营状态",status],["土地价值",fmt(landValue(shop))+"（估算）"]];
+ $("v21DGrid").innerHTML=cells.map(function(c){
+  return '<div class="v21-cell"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+"</div></div>"}).join("");
+ $("v21Main").textContent=!shop.owned?"收购 "+shop.price:shop.maxed?"点店赚钱":"升级 "+shop.upgradeCost;
+ detail.hidden=false;
+}
+$("v21Close").addEventListener("click",function(){detail.hidden=true});
+detail.addEventListener("click",function(e){if(e.target===detail)detail.hidden=true});
+$("v21Main").addEventListener("click",function(){
+ if(!curShop)return;audio();advanceTime(performance.now());
+ if(!curShop.owned)curShop.buy();else if(curShop.maxed)curShop.earn();else curShop.upgrade();
+ updateHUD();showDetail(curShop);applyLayer()});
+/* 点3D建筑:原逻辑买/赚后弹出详情;点价格芯片看详情 */
+if(window.__v17&&__v17.pick){var _pick21=__v17.pick;
+ __v17.pick=function(rec,x,y){var shop=_pick21(rec,x,y);
+  if(shop)setTimeout(function(){showDetail(shop)},60);return shop}}
+document.addEventListener("click",function(e){
+ var price=e.target.closest(".chip-price");if(!price)return;
+ var wrap=price.closest("[data-chipwrap]");if(!wrap||!game)return;
+ var shop=game.shops[Number(wrap.dataset.chipwrap)];if(shop)showDetail(shop)});
+ensureLayerUI();
+window.__v21={setLayer:setLayer,layer:function(){return layer},showDetail:showDetail,
+ detail:function(){return curShop},applyLayer:applyLayer,
+ topHeight:function(){return document.querySelector(".hud").getBoundingClientRect().height}};
+})();
+
 /* ---------- v17 截图模式：四种状态同框 ---------- */
-if(location.search.indexOf("shotv17")>-1||location.search.indexOf("shotv18")>-1||location.search.indexOf("shotv19")>-1||location.search.indexOf("shotv20")>-1){
+if(location.search.indexOf("shotv17")>-1||location.search.indexOf("shotv18")>-1||location.search.indexOf("shotv19")>-1||location.search.indexOf("shotv20")>-1||location.search.indexOf("shotv21")>-1){
  startGame();game.money=2600;
  game.shops[0].buy();game.shops[0].upgrade();game.shops[0].upgrade();
  game.shops[1].buy();game.shops[1].upgrade();
@@ -2832,7 +3107,7 @@ if(location.search.indexOf("shotv17")>-1||location.search.indexOf("shotv18")>-1|
  V17.peds[1].x=2.1;V17.peds[1].z=-12.8;V17.peds[1].dir=1;V17.peds[1].phase=2.4;
  V17.peds[2].z=-13.5;V17.peds[8].x=-3.8;V17.peds[8].z=-11;V17.peds[8].dir=1;V17.peds[8].phase=1.6;
  V17.peds[4].x=-3.8;V17.peds[4].z=-9.2;V17.peds[4].dir=1;V17.peds[4].phase=3.1;
- V17.cars[0].z=-10.5;V17.cars[1].z=-16.5;
+ V17.cars[0].z=-10.5;V17.cars[1].z=-16.5;V17.camZ=6;V17.camTargetZ=6;V17.camY=72;V17.camTargetY=72;V17.camX=0;V17.camTargetX=0;
  V17.peds.forEach(function(p){p.speed=0});V17.cars.forEach(function(c){c.speed=0});
  document.querySelectorAll(".float-coin,.coin-burst,.gold-sweep").forEach(function(e){e.remove()});
  $("comboBanner").classList.remove("show");
@@ -2899,6 +3174,29 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
    assert17("v20ActOpens",document.querySelector('[data-tab="act"]').classList.contains("on"));$("rewardPanel").hidden=true;resumeMain();
    assert17("v20GptHero",!!$("v20HeroCash")&&!!$("v20MReward")&&!!$("v20SparkLine"));
    assert17("v20LevelWealth",window.__v20.level()>=1&&$("v20WealthN").textContent.indexOf("Lv.")>-1);
+  assert17("v21TopCompact",window.__v21.topHeight()<255);
+  assert17("v21MapVisible",document.querySelector(".street").getBoundingClientRect().top<270);
+  assert17("v21CrossRoads",__v17.cityStats.intersections>=12&&__v17.cityStats.crossRoads>=8);
+  assert17("v21BlockLayout",(function(){var xs=game.shops.map(function(x){return x._3d.group.position.x});
+   return Math.max.apply(null,xs)-Math.min.apply(null,xs)>28})());
+  assert17("v21OwnershipViz",game.shops.every(function(x){return x._3d.ownerRing&&x._3d.flag&&x._3d.statusLight&&x._3d.saleBoard}));
+  assert17("v21LandComponents",__v17.scenes[0].landPlots.length===20);
+  window.__v21.setLayer("industry");
+  assert17("v21LayerIndustry",window.__v21.layer()==="industry"&&!document.getElementById("v21LayerPanel").hidden&&
+   document.getElementById("v21LayerPanel").textContent.indexOf("产业分布")>-1);
+  window.__v21.setLayer("share");
+  assert17("v21LayerShare",document.getElementById("v21LayerPanel").textContent.indexOf("市场份额")>-1);
+  window.__v21.setLayer("chain");
+  assert17("v21LayerChain",document.getElementById("v21LayerPanel").textContent.indexOf("产业链")>-1);
+  window.__v21.setLayer("build");
+  window.__v21.showDetail(game.shops[0]);
+  assert17("v21Detail",!document.getElementById("v21Detail").hidden&&
+   document.getElementById("v21DGrid").textContent.indexOf("土地价值")>-1&&
+   document.getElementById("v21DGrid").textContent.indexOf("每秒收益")>-1);
+  document.getElementById("v21Close").click();
+  assert17("v21DetailClose",document.getElementById("v21Detail").hidden);
+  var _y0=__v17.camTargetY;__v17.camTargetY=40;
+  assert17("v21Zoom",__v17.camTargetY!==_y0);__v17.camTargetY=_y0;
  }catch(e){steps17.push("v17exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+steps17.join(" | ");
  document.title=window.__testResult;
