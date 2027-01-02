@@ -755,7 +755,7 @@ if(location.search.indexOf("shot")>-1){var st=document.createElement("style");st
  game.shops.forEach(function(s,i){if(s.owned&&i%2===0)s.upgrade();if(s.owned&&i===0)s.upgrade()});
  game.remaining=42.5;game.endTime=performance.now()+42500;updateHUD();if(typeof ensureSys==="function"){var _s=ensureSys();_s.nextEvent=1e9;_s.nextVip=1e9;game.nextBurst=1e9}
  game.shops.forEach(function(s){if(s.owned)showFloat(s,"+"+(Math.round(s.autoIncome*10)/10)+" 🪙")});
- showToast("👆 点你的店赚钱，买下下一栋待售房子！")}
+ showToast("👆 点你的店赚钱，买下下一栋待售房子！");window.scrollTo(0,0)}
 if(location.search.indexOf("test")>-1){window.__testResult="RUNNING";
  var steps=[],assert=function(n,ok){steps.push(n+":"+(ok?"OK":"FAIL"))};
  try{
