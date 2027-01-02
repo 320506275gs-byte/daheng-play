@@ -2,8 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>员工别摸鱼了</title>
-<style>body{margin:0;padding:0;background:#080e17}:root{--hatch-widget-shadow:none}
-</style>
+<style>body{margin:0;padding:0;background:#080e17}:root{--hatch-widget-shadow:none}</style>
 <script>window.hatchWidget={getState:function(d){return d},setState:function(){}};</script>
 </head><body>
 <style>
@@ -1570,6 +1569,7 @@ button{
   }
 }
 
+
 /* QC fixes v2: stat label + one-screen fit */
 .wrap{gap:7px;min-height:auto;padding:10px 12px}
 .title{font-size:26px}
@@ -1593,26 +1593,42 @@ var TYPES=[
 ];
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function assignSolvable(tiles,r){
+ // 按“可点顺序”倒推分配岗位：顺序里每3张同岗，保证存在一条通关路线
+ var remaining=tiles.slice(),order=[];
+ function isCovered(t){
+  return remaining.some(function(o){return o!==t&&o.z>t.z&&Math.abs(o.x-t.x)<.92&&Math.abs(o.y-t.y)<.92});
+ }
+ while(remaining.length){
+  var free=remaining.filter(function(t){return !isCovered(t)});
+  var pick=free[Math.floor(r()*free.length)];
+  order.push(pick);remaining.splice(remaining.indexOf(pick),1);
+ }
+ var triples=order.length/3,bag=[];
+ for(var k=0;k<triples;k++)bag.push(k%12);
+ shuffle(bag,r);
+ for(var i=0;i<order.length;i++)order[i].t=bag[Math.floor(i/3)];
+}
 function makeLevel(level,bankrupt){
- var r=rng(level===1?54321:13579),tiles=[],id=0;
+ var now=new Date(),dailySeed=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+ var r=rng(level===1?54321:dailySeed),tiles=[],id=0;
  if(level===1){
   var pos=[];for(var y=0;y<3;y++)for(var x=0;x<3;x++)pos.push([1.2+x*2.1,1+y*2.1]);
   var bottom=shuffle([3,3,3,4,4,4,5,5,5],r),top=shuffle([0,0,0,1,1,1,2,2,2],r);
   pos.forEach(function(p,i){tiles.push({id:id++,t:bottom[i],x:p[0],y:p[1],z:0,gone:false,sleep:false,age:0})});
   pos.forEach(function(p,i){tiles.push({id:id++,t:top[i],x:p[0]+.55,y:p[1]+.55,z:1,gone:false,sleep:false,age:0})});
  }else{
-  var counts=[30,24,18,12,6],bag=[];
-  for(var k=0;k<30;k++){var ty=k%12;bag.push(ty,ty,ty)}
-  shuffle(bag,r);var bi=0;
+  var counts=[30,24,18,12,6];
   counts.forEach(function(cnt,z){
    for(var i=0;i<cnt;i++){
     var span=6.4-z*.55;
-    tiles.push({id:id++,t:bag[bi++],x:.25+r()*span,y:.25+r()*span,z:z,gone:false,sleep:false,age:0});
+    tiles.push({id:id++,t:0,x:.25+r()*span,y:.25+r()*span,z:z,gone:false,sleep:false,age:0});
    }
   });
  }
- return {level:level,bankrupt:bankrupt||0,tiles:tiles,slot:[],hold:[],groups:0,picks:0,props:{move:1,shuffle:1,undo:1},
-  msg:level===1?"第一天上班：凑齐3个同岗位交付项目":"第二天：员工开始摸鱼了，小心传染",over:"",counted:false,hist:[]};
+ if(level===2)assignSolvable(tiles,r);
+ return {level:level,bankrupt:bankrupt||0,revived:false,tiles:tiles,slot:[],hold:[],groups:0,picks:0,props:{move:1,shuffle:1,undo:1},
+  msg:level===1?"第一天上班：凑齐3个同岗位交付项目":"今日同题：全民同一副牌，员工会摸鱼，小心传染",over:"",counted:false,hist:[]};
 }
 var state=window.hatchWidget.getState(makeLevel(1,0));
 if(!state||!state.tiles)state=makeLevel(1,0);
@@ -1736,7 +1752,7 @@ function render(){
  var overlay="";
  if(state.over==="win1")overlay='<div class="overlay"><h2>第一天活下来了</h2><p>明天员工就开始摸鱼了，老板。</p><button data-act="level2">开始第二天</button></div>';
  if(state.over==="win2")overlay='<div class="overlay"><h2>公司上市了</h2><p>你居然撑过了第二天。这就是分享战绩的时刻。</p><button data-act="again2">再开一家公司</button></div>';
- if(state.over==="lose")overlay='<div class="overlay"><h2>公司倒闭了</h2><p>这是你倒闭的第 '+state.bankrupt+' 家公司，交付了 '+state.groups+' 个项目。</p><button data-act="retry">重新创业</button></div>';
+ if(state.over==="lose")overlay='<div class="overlay"><h2>公司倒闭了</h2><p>这是你倒闭的第 '+state.bankrupt+' 家公司，交付了 '+state.groups+' 个项目。</p>'+(state.revived?"":'<button data-act="revive">看广告复活：腾出3个工位</button>')+'<button data-act="share">晒战绩</button><button data-act="retry">重新创业</button></div>';
  var cells="";
  for(var i=0;i<7;i++)cells+='<div class="cell">'+(state.slot[i]?miniHTML(state.slot[i],null):"")+'</div>';
  app.innerHTML=
@@ -1753,6 +1769,18 @@ function render(){
  app.querySelectorAll("[data-prop]").forEach(function(el){el.addEventListener("click",function(){useProp(el.getAttribute("data-prop"))})});
  app.querySelectorAll("[data-act]").forEach(function(el){el.addEventListener("click",function(){
   var act=el.getAttribute("data-act");
+  if(act==="revive"){
+   state.revived=true;state.over="";state.counted=false;
+   state.hold=state.hold.concat(state.slot.splice(0,3));
+   state.msg="投资人救场！3人转到待命区，公司续命（模拟广告）";beep(980);save();return;
+  }
+  if(act==="share"){
+   var text="我在《员工别摸鱼了》交付了"+state.groups+"个项目，公司倒闭了"+state.bankrupt+"次。你来当一天老板试试？";
+   if(navigator.share){navigator.share({title:"员工别摸鱼了",text:text}).catch(function(){})}
+   else if(navigator.clipboard){navigator.clipboard.writeText(text);state.msg="战绩已复制，发给朋友挑战同一副牌"}
+   else state.msg=text;
+   save();return;
+  }
   if(act==="level2"||act==="again2")state=makeLevel(2,state.bankrupt);
   else if(act==="level1")state=makeLevel(1,state.bankrupt);
   else state=makeLevel(state.level,state.bankrupt);
