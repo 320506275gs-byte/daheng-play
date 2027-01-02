@@ -162,6 +162,12 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
 .control:disabled{opacity:.48}
 .badge{position:absolute;right:8px;top:7px;font:10px/16px sans-serif;min-width:16px;height:16px;border:1px solid #dab16c4a;border-radius:9px;color:#e2c283;background:#342e26;letter-spacing:0;padding:0 3px;display:grid;place-items:center}
 .badge .icon{width:10px;height:10px}
+.road.blocked{stroke:#c25b4e;stroke-opacity:.65;stroke-dasharray:5 5}
+.road.oneway{stroke:#d8b576;stroke-opacity:.7}
+.node.oasis .outer{stroke:#57d9a3;stroke-width:1.8}
+.node .oasis-tag{fill:#7fe7bd;font-size:9px;text-anchor:middle;letter-spacing:1px;paint-order:stroke;stroke:#0c1c2b;stroke-width:3px}
+.node .cp-badge{fill:#3a2c14;stroke:#f0cd82;stroke-width:1.2}
+.node .cp-num{fill:#ffe6aa;font-size:10px;font-weight:700;text-anchor:middle}
 .footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;color:#51667e;font:9px monospace;letter-spacing:2px;height:10px}
 .footer:before,.footer:after{content:"";height:1px;width:28px;background:#546b803b}
 #overlay{
@@ -310,7 +316,7 @@ h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:27px;font-weight:70
 
   <section class="hud glass" aria-label="关卡状态">
     <div class="stat"><span class="stat-label">关卡</span><strong class="stat-value" id="levelValue">01</strong></div>
-    <div class="stat"><span class="stat-label">步数</span><strong class="stat-value" id="stepValue">0</strong></div>
+    <div class="stat"><span class="stat-label">补给</span><strong class="stat-value" id="stepValue">0</strong></div>
     <div class="stat"><span class="stat-label">已连驿站</span><strong class="stat-value" id="cityValue">1<small>/5</small></strong></div>
     <div class="stat"><span class="stat-label">版图点亮</span><strong class="stat-value" id="progressValue">0%</strong></div>
   </section>
@@ -449,7 +455,7 @@ function segmentsCross(a,b,c,d){
   return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0;
 }
 
-function generateLevel(seed,nodeCount){
+function generateLevel(seed,nodeCount,levelNumber=1){
   const n=Number(nodeCount);
   if(!Number.isInteger(n)||n<1||n>CITY_NAMES.length){
     throw new RangeError("nodeCount 必须是 1 至 16 的整数");
@@ -539,11 +545,12 @@ function generateLevel(seed,nodeCount){
     }
   }
   candidates.sort((a,b)=>a.score-b.score);
-  const target=Math.min(n*(n-1)/2,n-1+Math.max(1,Math.floor(n*.68)));
+  const extraRatio=levelNumber<=3?.6:levelNumber<=10?.45:levelNumber<=25?.35:.25;
+  const target=Math.min(n*(n-1)/2,n-1+Math.max(1,Math.floor(n*extraRatio)));
   for(const candidate of candidates){
     if(edges.length>=target)break;
     const {a,b}=candidate;
-    if(degree[a]>=4||degree[b]>=4)continue;
+    if(degree[a]>=(levelNumber>=12?3:4)||degree[b]>=(levelNumber>=12?3:4))continue;
     if(edges.some(([c,d])=>segmentsCross(nodes[a],nodes[b],nodes[c],nodes[d])))continue;
     add(a,b);
   }
@@ -553,7 +560,51 @@ function generateLevel(seed,nodeCount){
       add(a,b);
     }
   }
-  return {nodes,edges,solution};
+  // 难度机制：补给/绿洲、必经顺序、单行道、沙尘暴封路
+  const solKeys=new Set();
+  for(let i=1;i<n;i++)solKeys.add(key(solution[i-1],solution[i]));
+  const checkpoints=[];
+  if(levelNumber>=6&&n>=7){
+    const cpCount=levelNumber<15?1:levelNumber<40?2:3;
+    for(let k=1;k<=cpCount;k++){
+      const pos=Math.floor(n*k/(cpCount+1));
+      if(pos>0&&pos<n&&!checkpoints.includes(solution[pos]))checkpoints.push(solution[pos]);
+    }
+  }
+  const oasis=[];
+  let startSupply=null;const supplyBonus=4;
+  if(levelNumber>=4&&n>=6){
+    startSupply=Math.max(4,Math.ceil(n*.55));
+    const oasisCount=n>=11?2:1;
+    for(let k=1;k<=oasisCount;k++){
+      const pos=Math.floor(n*k/(oasisCount+1));
+      if(pos>0&&pos<n&&!oasis.includes(solution[pos]))oasis.push(solution[pos]);
+    }
+  }
+  const extraEdges=edges.filter(([a,b])=>!solKeys.has(key(a,b)));
+  const shuffledExtra=shuffled(extraEdges,random);
+  let ei=0;
+  if(levelNumber>=18){
+    const blockCount=Math.min(2,shuffledExtra.length);
+    for(let k=0;k<blockCount;k++,ei++)shuffledExtra[ei][2]=2;
+  }
+  if(levelNumber>=12){
+    const onewayCount=Math.min(3,shuffledExtra.length-ei);
+    for(let k=0;k<onewayCount;k++,ei++){
+      const e=shuffledExtra[ei];
+      if(random()<.5){const t=e[0];e[0]=e[1];e[1]=t;}
+      e[2]=1;
+    }
+    // 一条解路径边也变单行（方向沿解），限制乱走
+    const solEdges=edges.filter(([a,b])=>solKeys.has(key(a,b)));
+    if(solEdges.length>3){
+      const e=solEdges[Math.floor(random()*solEdges.length)];
+      const idx=solution.indexOf(e[0]);
+      if(solution[idx+1]!==e[1]){const t=e[0];e[0]=e[1];e[1]=t;}
+      e[2]=1;
+    }
+  }
+  return {nodes,edges,solution,checkpoints,oasis,startSupply,supplyBonus};
 }
 
 function solve(level,path){
@@ -567,7 +618,7 @@ function solve(level,path){
     if(!Array.isArray(edge)||edge.length<2)return null;
     const a=index.get(edge[0]),b=index.get(edge[1]);
     if(a===undefined||b===undefined)return null;
-    if(a!==b){adj[a].add(b);adj[b].add(a);}
+    if(a!==b&&edge[2]!==2){adj[a].add(b);if(edge[2]!==1)adj[b].add(a);}
   }
   const route=path.length?path.slice():[level.solution?.[0]??ids[0]];
   if(route.length>n)return null;
@@ -577,6 +628,27 @@ function solve(level,path){
     if(current===undefined||used.has(current))return null;
     if(i&&!adj[index.get(route[i-1])].has(current))return null;
     used.add(current);
+  }
+  const checkpoints=(level.checkpoints||[]).map(id=>index.get(id));
+  const oasisSet=new Set((level.oasis||[]).map(id=>index.get(id)));
+  const supplyOf=usedSet=>{
+    if(level.startSupply==null)return 99;
+    let bonus=0;for(const v of usedSet)if(oasisSet.has(v)&&v!==index.get(route[0]))bonus+=level.supplyBonus||4;
+    return level.startSupply-(usedSet.size-1)+bonus;
+  };
+  const cpNext=usedSet=>{
+    let k=0;while(k<checkpoints.length&&usedSet.has(checkpoints[k]))k++;return k;
+  };
+  // 校验已有路线符合必经顺序与补给
+  {
+    const seen=new Set([index.get(route[0])]);
+    for(let i=1;i<route.length;i++){
+      const v=index.get(route[i]);
+      const ci=checkpoints.indexOf(v);
+      if(ci>cpNext(seen))return null;
+      if(supplyOf(seen)<1)return null;
+      seen.add(v);
+    }
   }
   const memo=new Set();
   const availableDegree=i=>{
@@ -600,7 +672,13 @@ function solve(level,path){
     if(reachable.size!==n-used.size+1){
       memo.add(state);return false;
     }
-    const next=[...adj[current]].filter(v=>!used.has(v));
+    if(supplyOf(used)<1){memo.add(state);return false;}
+    const nextCp=cpNext(used);
+    const next=[...adj[current]].filter(v=>{
+      if(used.has(v))return false;
+      const ci=checkpoints.indexOf(v);
+      return ci===-1||ci===nextCp;
+    });
     next.sort((a,b)=>availableDegree(a)-availableDegree(b));
     for(const v of next){
       used.add(v);route.push(ids[v]);
@@ -761,7 +839,13 @@ document.addEventListener("visibilitychange",()=>{
   cancelDrag();syncClock();updateDailyButton();
 });
 function levelCount(n){
-  return Math.min(12,5+Math.floor((n-1)/4));
+  return Math.min(14,6+Math.floor((n-1)/3));
+}
+function computeSupply(){
+  if(!level||level.startSupply==null)return null;
+  let bonus=0;
+  for(let i=1;i<path.length;i++)if(level.oasis.includes(path[i]))bonus+=level.supplyBonus;
+  return level.startSupply-(path.length-1)+bonus;
 }
 function updateDailyButton(){
   const complete=!!save.daily[localDate()];
@@ -785,9 +869,9 @@ function startLevel(number,asDaily=false,date=localDate()){
     dailyDate="";
   }else dailyDate=date;
   const nodeCount=dailyMode?10+Math.floor(seededRandom("size:"+date)()*3):levelCount(levelNumber);
-  level=generateLevel(dailyMode?"daily:"+date:"merchant-atlas:"+levelNumber,nodeCount);
+  level=generateLevel(dailyMode?"daily:"+date:"merchant-atlas:"+levelNumber,nodeCount,dailyMode?30:levelNumber);
   adjacency=level.nodes.map(()=>new Set());
-  level.edges.forEach(([a,b])=>{adjacency[a].add(b);adjacency[b].add(a);});
+  level.edges.forEach(([a,b,dir])=>{if(dir===2)return;adjacency[a].add(b);if(dir!==1)adjacency[b].add(a);});
   path=[level.solution[0]];
   steps=0;undoCount=0;hinted=null;finished=false;result=null;
   elapsed=0;clockRunning=false;
@@ -798,13 +882,17 @@ function startLevel(number,asDaily=false,date=localDate()){
   syncClock();
   if(dailyMode){
     setMessage(save.daily[dailyDate]?"今日已完成，可再次挑战更高星级":"每日挑战：一笔连通今日丝路","success");
-  }else setMessage("从金色起点出发，连接相邻驿站");
+  }else if(levelNumber===4)setMessage("新机制：驼队补给有限，经过绿色绿洲站补充","success");
+  else if(levelNumber===6)setMessage("新机制：带数字的驿站必须按顺序抵达","success");
+  else if(levelNumber===12)setMessage("新机制：金色箭头是单行道，只能顺方向走","success");
+  else if(levelNumber===18)setMessage("新机制：红色虚线被沙尘暴封路，不能通行","success");
+  else setMessage("从金色起点出发，连接相邻驿站");
 }
 function updateHUD(){
   const progress=territoryProgress();
   $("levelValue").textContent=dailyMode?"每日":pad(levelNumber);
   $("levelValue").classList.toggle("daily-value",dailyMode);
-  $("stepValue").textContent=steps;
+  const sup=computeSupply();$("stepValue").textContent=sup===null?"充足":sup;
   $("cityValue").innerHTML=`${path.length}<small>/${level.nodes.length}</small>`;
   $("progressValue").textContent=progress.percent+"%";
   $("territoryValue").textContent=progress.lit+"/16 站";
@@ -826,15 +914,20 @@ function buildMap(){
   $("routes").replaceChildren();
   $("nodes").replaceChildren();
   nodeElements.clear();roadElements.length=0;
-  level.edges.forEach(([a,b])=>{
+  level.edges.forEach(([a,b,dir])=>{
     const p=level.nodes[a],q=level.nodes[b];
-    const line=createSVG("line",{x1:p.x,y1:p.y,x2:q.x,y2:q.y,class:"road"});
+    const line=createSVG("line",{x1:p.x,y1:p.y,x2:q.x,y2:q.y,class:"road"+(dir===2?" blocked":dir===1?" oneway":"")});
     $("roads").append(line);
+    if(dir===1){
+      const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;
+      const ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+      $("roads").append(createSVG("polygon",{points:"7,0 -5,-4.5 -5,4.5",fill:"#e8c17a",opacity:".9",transform:`translate(${mx} ${my}) rotate(${ang})`}));
+    }
     roadElements.push({a,b,line});
   });
   for(const node of level.nodes){
     const g=createSVG("g",{
-      class:"node",transform:`translate(${node.x} ${node.y})`,
+      class:"node"+(level.oasis&&level.oasis.includes(node.id)?" oasis":""),transform:`translate(${node.x} ${node.y})`,
       "data-node":node.id,role:"button",tabindex:0,"aria-label":node.name
     });
     g.append(createSVG("circle",{r:30,class:"halo"}));
@@ -846,6 +939,14 @@ function buildMap(){
     g.append(label,coord);
     if(node.id===level.solution[0]){
       g.append(createSVG("text",{class:"start-tag",x:0,y:-18},"起点"));
+    }
+    if(level.oasis&&level.oasis.includes(node.id)){
+      g.append(createSVG("text",{class:"oasis-tag",x:0,y:-18},"绿洲"));
+    }
+    const cpIdx=level.checkpoints?level.checkpoints.indexOf(node.id):-1;
+    if(cpIdx>=0){
+      g.append(createSVG("circle",{cx:13,cy:-13,r:8,class:"cp-badge"}));
+      g.append(createSVG("text",{class:"cp-num",x:13,y:-9.5},String(cpIdx+1)));
     }
     g.append(createSVG("circle",{r:22,fill:"transparent",stroke:"none"}));
     g.addEventListener("keydown",event=>{
@@ -889,7 +990,7 @@ function renderState(animate=false){
     const isHint=node.id===hinted;
     const isVisited=visited.has(node.id);
     g.setAttribute("class",[
-      "node",isVisited?"visited":"",
+      "node",level.oasis&&level.oasis.includes(node.id)?"oasis":"",isVisited?"visited":"",
       isCurrent?"current":"",
       !isVisited&&adjacency[current].has(node.id)?"available":"",
       isHint?"hinted":""
@@ -910,7 +1011,7 @@ function updateRouteMessage(){
   }else if(path.length===1){
     setMessage("从金色起点出发，连接相邻驿站");
   }else{
-    setMessage(`已抵达${level.nodes[current].name}，继续连接相邻驿站`);
+    setMessage(level.oasis&&level.oasis.includes(current)?`抵达绿洲${level.nodes[current].name}，补给+${level.supplyBonus}`:`已抵达${level.nodes[current].name}，继续连接相邻驿站`,level.oasis&&level.oasis.includes(current)?"success":undefined);
   }
 }
 function attemptNode(id,source="tap"){
@@ -926,7 +1027,17 @@ function attemptNode(id,source="tap"){
     return false;
   }
   if(!adjacency[current].has(id)){
-    if(source==="tap")setMessage("两城没有直达丝路，请连接相邻驿站","warning");
+    if(source==="tap")setMessage("此路不通（单行道或沙尘暴封路），请连接相邻驿站","warning");
+    return false;
+  }
+  const cpIdx=level.checkpoints?level.checkpoints.indexOf(id):-1;
+  if(cpIdx>0&&!path.includes(level.checkpoints[cpIdx-1])){
+    if(source==="tap")setMessage(`先抵达第${cpIdx}个必经驿站：${level.nodes[level.checkpoints[cpIdx-1]].name}`,"warning");
+    return false;
+  }
+  const supNow=computeSupply();
+  if(supNow!==null&&supNow<1){
+    if(source==="tap")setMessage("驼队补给不足！撤销一步，改道先去绿洲","warning");
     return false;
   }
   path.push(id);steps++;hinted=null;
