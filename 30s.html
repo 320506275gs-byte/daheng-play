@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>30秒开店大亨</title>
+<title>无尽大亨</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -527,6 +527,35 @@ body{color:#F4F8FF;background:
 .street.v17-3d .shop.pos1,.street.v17-3d .shop.pos3{right:-8px}
 .street.v17-3d .sign{font-size:11px}
 .street.v17-3d .shop-info{font-size:10px}
+
+/* ===== v18 map占比+等距视角+标志性建筑 ===== */
+.hud{padding:6px 8px 5px}
+.stat{padding:3px 2px;border-radius:11px}.stat .v{font-size:16px}.stat .l{font-size:9px}
+.goal-row{margin-top:4px;font-size:11px}.progress{height:6px;margin-top:3px}
+#sysBar{margin-top:4px;gap:4px}#sysBar span{font-size:9px;padding:2px 1px}
+#map{padding:0 2px 78px}
+.district{padding:4px 0 0;position:relative}
+.district-title{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:9;margin:0;
+ padding:3px 14px;font-size:12px;pointer-events:none;background:rgba(10,12,20,.82)}
+.street{height:calc(100dvh - 152px);min-height:580px;border-radius:16px}
+#sideLeft{left:max(2px,calc(50% - 238px));top:104px}
+#sideRight{right:max(2px,calc(50% - 238px));top:104px;gap:5px}
+.side-btn{width:42px;min-height:44px;font-size:9px;border-radius:12px;padding:3px 1px;background:linear-gradient(160deg,rgba(35,35,41,.88),rgba(10,10,16,.88))}
+.side-btn .ic{font-size:17px}.spr-rw-side{width:28px;height:28px}
+#mapBtn{width:44px;min-height:54px}
+#bottomNav{padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+#bottomNav button{font-size:10px;padding:3px 2px 2px}
+#bottomNav button .nic{font-size:17px;line-height:1.1}
+.street.v17-3d .shop{width:92px}
+.street.v17-3d .shop.pos0{top:5%}.street.v17-3d .shop.pos1{top:27%}
+.street.v17-3d .shop.pos2{top:43%}.street.v17-3d .shop.pos3{top:63%}
+.street.v17-3d .shop-main{height:64px}
+.street.v17-3d .sign{font-size:12px;padding:4px 2px}
+.street.v17-3d .shop-info{font-size:10px;margin-top:3px}
+.street.v17-3d .action{min-height:26px;font-size:12px;margin-top:3px}
+.street-arch{display:none}
+.street.v17-3d .building .sign,.street.v17-3d .store-name{display:none!important}
+@media(max-width:360px){#map{padding-left:2px;padding-right:2px}.side-btn{width:40px}}
 </style></head><body>
 <div id="game">
 <header class="hud">
@@ -534,7 +563,7 @@ body{color:#F4F8FF;background:
  <div class="stats">
   <div class="stat"><div class="v" id="moneyV">🪙 8</div><div class="l">资金</div></div>
   <div class="stat"><div class="v" id="incomeV">+0/秒</div><div class="l">自动收入</div></div>
-  <div class="stat"><div class="v" id="timerV">30.0</div><div class="l">剩余秒数</div></div>
+  <div class="stat"><div class="v" id="timerV">∞</div><div class="l">经营时长</div></div>
  </div>
  <div class="goal-row"><span id="goal">🎯 买下整条街</span><span id="count">0/12 家店</span></div>
  <div class="progress"><div id="progressBar"></div></div>
@@ -544,15 +573,9 @@ body{color:#F4F8FF;background:
 <div id="toast"></div><div id="burstBanner">🔥 爆单了！点店收入×3</div>
 <div class="overlay" id="menu"><div class="panel">
  <img class="boss" id="bossImg" alt="董事长">
- <h1>30秒开店大亨</h1>
- <p>点待售房子买店，点你的店赚钱，<br>30秒买下整条街！</p>
- <button class="mode-btn" data-mode="normal">⚡ 30秒开店<small>3个街区 · 12家店铺 · 买下整条街</small></button>
- <button class="mode-btn empire" data-mode="empire">👑 60秒帝国模式<small>5个街区 · 20家店铺 · 买下全城</small></button>
-</div></div>
-<div class="overlay" id="result" hidden><div class="panel">
- <h1 id="resultTitle">经营结算</h1><div id="resultData"></div>
- <button class="mode-btn" id="restart">🔄 再来一局</button>
- <button class="mode-btn empire" id="backMenu">返回模式选择</button>
+ <h1>无尽大亨</h1>
+ <p>点待售房子买店，点你的店赚钱，<br>无尽经营，纵横天下！</p>
+ <button class="mode-btn" data-mode="endless">♾️ 无尽经营<small>5个街区 · 20家店铺 · 自动+离线收益 · 买下全城</small></button>
 </div></div>
 <div id="sideLeft"><button class="side-btn" id="mapBtn" aria-label="打开世界地图"><span class="ic">🗺️</span>世界地图<span class="prog" id="mapProg">0/16 城</span><span class="dot" id="mapDot" hidden>新</span></button></div>
 <div id="sideRight"></div>
@@ -606,8 +629,7 @@ function shopSpr(shop,cls){return spr("bld",4,3,SHOP_ART[shop.name]||0,cls||"spr
 document.documentElement.style.setProperty("--bg14","url("+ART14.bg+")");document.getElementById("bossImg").outerHTML=spr("ch",4,1,0,"spr-boss");
 function $(id){return document.getElementById(id)}
 var CONFIG={initialMoney:8,maxLevel:3,
- modes:{normal:{name:"30秒开店大亨",duration:30,districtCount:3,goal:"买下整条街"},
-        empire:{name:"60秒帝国模式",duration:60,districtCount:5,goal:"买下全城"}},
+ modes:{endless:{name:"无尽大亨",districtCount:5,goal:"纵横天下 · 买下全城"}},
  districts:[
   {name:"起步小街",price:8,shops:[["汉堡店","🍔","#EF8254","stall"],["奶茶店","🧋","#EE94B7","tea"],["面包店","🥐","#E8B15E",null],["水果店","🍎","#70BB64","market"]]},
   {name:"欢乐商业街",price:32,shops:[["咖啡店","☕","#B58B6E","coffee"],["披萨店","🍕","#DF6359",null],["甜品店","🍰","#BD89D7",null],["便利店","🛒","#49B8AE","market"]]},
@@ -648,18 +670,20 @@ Shop.prototype.upgrade=function(){if(!this.owned)return this.buy();
  game.money-=cost;this.level++;game.upgradeCount++;renderShop(this);bumpShop(this);
  showFloat(this,"Lv."+this.level+" ↑");sUp();return true};
 var game=null,rafId=0,toastTimer=0;
-function startGame(modeKey){cancelAnimationFrame(rafId);audio();
- var mode=CONFIG.modes[modeKey];
+function startGame(modeKey){cancelAnimationFrame(rafId);audio();modeKey="endless";
+ var mode=CONFIG.modes.endless;
  var total=CONFIG.districts.slice(0,mode.districtCount).reduce(function(s,d){return s+d.shops.length},0);
  game={modeKey:modeKey,mode:mode,running:true,victory:false,money:CONFIG.initialMoney,totalEarned:0,
   ownedCount:0,upgradeCount:0,clickCount:0,totalShops:total,unlockedDistricts:0,shops:[],
-  endTime:0,lastTime:0,remaining:mode.duration,coinTimer:0,victoryTime:null,
+  lastTime:0,elapsed:0,coinTimer:0,victoryTime:null,saveTimer:0,
   burstUntil:0,nextBurst:6+Math.random()*5};
- $("menu").hidden=true;$("result").hidden=true;$("map").innerHTML="";
+ $("menu").hidden=true;$("map").innerHTML="";
  $("toast").classList.remove("show");window.scrollTo(0,0);
- unlockDistrict(0,false);updateHUD();
- var now=performance.now();game.lastTime=now;game.endTime=now+mode.duration*1000;
- showToast("👆 点一栋待售房子，开第一家店！");
+ unlockDistrict(0,false);
+ var now=performance.now();game.lastTime=now;
+ var restored=restoreSave();
+ updateHUD();
+ if(!restored)showToast("👆 点一栋待售房子，开第一家店！");
  rafId=requestAnimationFrame(gameLoop)}
 
 function streetSVG(idx){var sky="",seed=idx*13+5;
@@ -763,29 +787,60 @@ $("map").addEventListener("click",function(e){if(!game||!game.running)return;aud
  if(act==="buy")shop.buy();else if(act==="upgrade")shop.upgrade();
  else if(act==="earn")shop.earn();else shop.owned?shop.earn():shop.buy();
  updateHUD()});
+
+/* 无尽存档+离线收益（上限8小时，50%效率） */
+function saveGame(){if(!game||!game.running)return;
+ try{localStorage.setItem("endless-tycoon-save",JSON.stringify({
+  money:game.money,totalEarned:game.totalEarned,elapsed:game.elapsed,
+  levels:game.shops.map(function(s){return s.level}),
+  unlocked:game.unlockedDistricts,clickCount:game.clickCount,
+  upgradeCount:game.upgradeCount,savedAt:Date.now()}))}catch(e){}}
+function restoreSave(){
+ if(location.search.indexOf("test")>-1||location.search.indexOf("shot")>-1)return false;
+ var d=null;try{d=JSON.parse(localStorage.getItem("endless-tycoon-save"))}catch(e){}
+ if(!d||!d.levels||!d.levels.some(function(l){return l>0}))return false;
+ while(game.unlockedDistricts<Math.min(d.unlocked||1,game.mode.districtCount))
+  unlockDistrict(game.unlockedDistricts,false);
+ game.money=d.money||CONFIG.initialMoney;game.totalEarned=d.totalEarned||0;
+ game.elapsed=d.elapsed||0;game.clickCount=d.clickCount||0;
+ game.upgradeCount=d.upgradeCount||0;game.ownedCount=0;
+ d.levels.forEach(function(lv,i){var sh=game.shops[i];if(!sh)return;
+  sh.level=Math.min(lv,CONFIG.maxLevel);if(sh.level>0)game.ownedCount++;
+  renderShop(sh)});
+ updateDistrictTitles();renderLockedArea();validateMap();
+ if(game.ownedCount>=game.totalShops)game.victory=true;
+ var away=Math.min((Date.now()-(d.savedAt||Date.now()))/1000,8*3600);
+ var off=Math.floor(getTotalIncome()*away*.5);
+ if(off>0&&away>60){addMoney(off);
+  setTimeout(function(){showToast("🌙 离线收益 +"+off+" 金币，欢迎回来老板！")},600)}
+ else setTimeout(function(){showToast("♾️ 继续无尽经营，纵横天下！")},600);
+ return true}
+window.addEventListener("beforeunload",saveGame);
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveGame()});
+
 function addMoney(a){game.money+=a;game.totalEarned+=a}
 function getTotalIncome(){return game.shops.reduce(function(s,sh){return s+sh.autoIncome},0)}
 function advanceTime(now){if(!game||!game.running)return;
- var eff=Math.min(now,game.endTime),dt=Math.max(0,(eff-game.lastTime)/1000);
- game.lastTime=Math.max(game.lastTime,eff);
+ var dt=Math.min(Math.max(0,(now-game.lastTime)/1000),8*3600);
+ game.lastTime=now;game.elapsed+=dt;
  var inc=0;game.shops.forEach(function(sh){if(sh.owned){var v=sh.autoIncome*dt;sh.totalEarned+=v;inc+=v}});
  addMoney(inc);
- game.remaining=Math.max(0,(game.endTime-now)/1000);
- var elapsed=game.mode.duration-game.remaining;
- if(elapsed>=game.nextBurst&&game.ownedCount>0&&game.remaining>4){
+ var elapsed=game.elapsed;
+ if(elapsed>=game.nextBurst&&game.ownedCount>0){
   game.burstUntil=now+3000;game.nextBurst=elapsed+9+Math.random()*6;
   $("burstBanner").classList.add("show");sBurst();
   setTimeout(function(){$("burstBanner").classList.remove("show")},3000)}
  game.coinTimer+=dt;
  if(game.coinTimer>=1){game.coinTimer%=1;
   game.shops.forEach(function(sh){if(sh.owned)showFloat(sh,"+"+(Math.round(sh.autoIncome*10)/10),true)})}
- if(game.remaining<=0)finishGame()}
+ game.saveTimer+=dt;if(game.saveTimer>=5){game.saveTimer=0;saveGame()}}
 function gameLoop(now){if(!game||!game.running)return;advanceTime(now);
  if(!game.running)return;updateHUD();rafId=requestAnimationFrame(gameLoop)}
 function updateHUD(){$("moneyV").textContent="🪙 "+Math.floor(game.money);
  $("incomeV").textContent="+"+getTotalIncome()+"/秒";
- $("timerV").textContent=game.remaining.toFixed(1);
- $("timerV").classList.toggle("danger",game.remaining<=5);
+ var _e=Math.floor(game.elapsed);
+ $("timerV").textContent=_e>=3600?Math.floor(_e/3600)+"h"+Math.floor(_e%3600/60)+"m":
+  Math.floor(_e/60)+":"+("0"+_e%60).slice(-2);
  $("goal").textContent=game.victory?"👑 全部收购！继续赚钱":"🎯 "+game.mode.goal;
  $("count").textContent=game.ownedCount+"/"+game.totalShops+" 家店";
  $("progressBar").style.width=(game.ownedCount/game.totalShops*100)+"%";
@@ -803,7 +858,7 @@ function bumpShop(shop){var el=shop.element;el.classList.remove("bump");void el.
 function showToast(m){clearTimeout(toastTimer);$("toast").textContent=m;$("toast").classList.add("show");
  toastTimer=setTimeout(function(){$("toast").classList.remove("show")},1600)}
 function checkVictory(){if(game.victory||game.ownedCount<game.totalShops)return;
- game.victory=true;game.victoryTime=game.mode.duration-game.remaining;
+ game.victory=true;game.victoryTime=game.elapsed;saveGame();
  showToast("🏆 全部收购成功！继续冲击财富纪录！");sFanfare();renderLockedArea()}
 function validateMap(){var buildings=document.querySelectorAll(".building"),ids={},ok=true;
  if(buildings.length!==game.shops.length)ok=false;
@@ -819,35 +874,20 @@ function saveRecord(){var key="shop-tycoon-record-"+game.modeKey;
   if(!best||cur.owned>best.owned||(cur.owned===best.owned&&cur.wealth>best.wealth)){
    best=cur;isNew=true;localStorage.setItem(key,JSON.stringify(best))}}catch(e){best=cur}
  return{best:best,isNew:isNew}}
-function finishGame(){if(!game.running)return;game.running=false;game.remaining=0;
- cancelAnimationFrame(rafId);updateHUD();
- var maxed=game.shops.filter(function(s){return s.maxed}).length;
- var wealth=Math.floor(CONFIG.initialMoney+game.totalEarned),rec=saveRecord();
- $("resultTitle").textContent=game.victory?(game.modeKey==="empire"?"👑 全城都是你的！":"🏆 整条街都是你的！"):"⏰ 经营时间结束";
- $("resultData").innerHTML=(rec.isNew?"<h3>🎉 新纪录！</h3>":"")+
-  row("🏪 收购店铺",game.ownedCount+"/"+game.totalShops)+row("👑 满级地标",maxed)+
-  row("📈 每秒收入","+"+getTotalIncome()+"/秒")+row("💰 累计财富",wealth)+
-  row("🪙 剩余资金",Math.floor(game.money))+row("👆 点店赚钱",game.clickCount+"次")+
-  (game.victory?row("收购用时",game.victoryTime.toFixed(1)+"秒"):"")+
-  row("🏅 历史最佳",rec.best.owned+"店 / "+rec.best.wealth+"金币");
- $("result").hidden=false;if(game.victory)sFanfare();
- function row(k,v){return '<div class="result-row"><span>'+k+"</span><span>"+v+"</span></div>"}}
 document.querySelectorAll("[data-mode]").forEach(function(b){
  b.addEventListener("click",function(){startGame(b.dataset.mode)})});
-$("restart").addEventListener("click",function(){startGame(game.modeKey)});
-$("backMenu").addEventListener("click",function(){$("result").hidden=true;$("menu").hidden=false});
-if(location.search.indexOf("shot")>-1){var st=document.createElement("style");st.textContent="*{animation:none!important;transition:none!important}.float-coin{opacity:1!important}";document.head.appendChild(st);startGame("empire");game.money=900;
+if(location.search.indexOf("shot")>-1){var st=document.createElement("style");st.textContent="*{animation:none!important;transition:none!important}.float-coin{opacity:1!important}";document.head.appendChild(st);startGame();game.money=900;
  game.shops.slice().forEach(function(s){if(game.shops.length<8&&s.price<=85)s.buy()});
  game.shops.forEach(function(s,i){if(s.owned&&i%2===0)s.upgrade();if(s.owned&&i===0)s.upgrade()});
- game.remaining=42.5;game.endTime=performance.now()+42500;updateHUD();if(typeof ensureSys==="function"){var _s=ensureSys();_s.nextEvent=1e9;_s.nextVip=1e9;game.nextBurst=1e9}
+ game.elapsed=754;updateHUD();if(typeof ensureSys==="function"){var _s=ensureSys();_s.nextEvent=1e9;_s.nextVip=1e9;game.nextBurst=1e9}
  game.shops.forEach(function(s){if(s.owned)showFloat(s,"+"+(Math.round(s.autoIncome*10)/10)+" 🪙")});
  showToast("👆 点你的店赚钱，买下下一栋待售房子！");window.scrollTo(0,0)}
 if(location.search.indexOf("test")>-1){window.__testResult="RUNNING";
  var steps=[],assert=function(n,ok){steps.push(n+":"+(ok?"OK":"FAIL"))};
  try{
-  startGame("normal");
-  assert("guideOneSentence",document.querySelector(".panel p").textContent.indexOf("买下整条街")>-1);
-  assert("initialShops4",game.shops.length===4&&game.totalShops===12);
+  startGame();
+  assert("guideOneSentence",document.querySelector(".panel p").textContent.indexOf("纵横天下")>-1);
+  assert("initialShops4",game.shops.length===4&&game.totalShops===20);
   assert("zeroDecorBuildings",validateMap()&&document.querySelectorAll(".building").length===game.shops.length);
   assert("everyBuildingClickableState",game.shops.every(function(s){
    return s.element.querySelector("[data-action]")&&s.element.dataset.state==="FOR_SALE"&&s.price===8}));
@@ -869,14 +909,14 @@ if(location.search.indexOf("test")>-1){window.__testResult="RUNNING";
   assert("autoIncome",inc>0&&game.money>mm);
   game.money=5000;var guard=0;
   while(game.ownedCount<game.totalShops&&guard++<30){game.shops.slice().forEach(function(s){if(!s.owned)s.buy()})}
-  assert("buyWholeStreet12",game.ownedCount===12&&game.victory===true&&validateMap());
+  assert("buyWholeStreet12",game.ownedCount===20&&game.victory===true&&validateMap());
   game.shops.forEach(function(s){while(!s.maxed){game.money+=999;s.upgrade()}});
   assert("allLandmark",game.shops.every(function(s){return s.maxed&&s.element.dataset.state==="LANDMARK"}));
-  finishGame();
-  assert("settlement",!$("result").hidden&&$("resultData").textContent.indexOf("12/12")>-1);
-  startGame("empire");game.money=99999;guard=0;
+  advanceTime(performance.now()+3600000);
+  assert("endlessNoTimer",game.running===true&&!$("result")&&game.elapsed>3000);
+  startGame();game.money=99999;guard=0;
   while(game.ownedCount<game.totalShops&&guard++<30){game.shops.slice().forEach(function(s){if(!s.owned)s.buy()})}
-  assert("empire20Shops",game.totalShops===20&&game.ownedCount===20&&game.unlockedDistricts===5&&validateMap());
+  assert("endless20Shops",game.totalShops===20&&game.ownedCount===20&&game.unlockedDistricts===5&&validateMap());
   assert("empireEveryBuildingFunctional",game.shops.every(function(s){
    return s.element.querySelector("[data-action]")&&s.autoIncome>0&&s.clickIncome>0}));
  }catch(e){steps.push("exception:"+e.message)}
@@ -944,7 +984,7 @@ function pauseMain(){if(!game||!game.running||pausedForV11)return;
  pausedForV11=true;cancelAnimationFrame(rafId)}
 function resumeMain(){if(!pausedForV11)return;pausedForV11=false;
  if(game&&game.running){var now=performance.now();game.lastTime=now;
-  game.endTime=now+game.remaining*1000;rafId=requestAnimationFrame(gameLoop);updateHUD()}}
+  rafId=requestAnimationFrame(gameLoop);updateHUD()}}
 function needGame(){if(game&&game.running)return true;
  showToast("⚡ 先开始营业，再进地图/奖励关赚钱！");return false}
 
@@ -1225,7 +1265,7 @@ window.__v11={openWorld:openWorld,closeWorld:closeWorld,openReward:openReward,
 if(location.search.indexOf("test")>-1&&window.__testResult){
  var vsteps=[],vassert=function(n,ok){vsteps.push(n+":"+(ok?"OK":"FAIL"))};
  try{
-  startGame("normal");game.money=100;
+  startGame();game.money=100;
   openWorld();
   vassert("continentCities16",document.querySelectorAll("[data-node]").length===16&&!$("worldMap").hidden&&!!$("continent"));
   vassert("cityStates",!!document.querySelector(".city.current")&&!!document.querySelector(".city.locked"));
@@ -1258,9 +1298,9 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
  }catch(e){vsteps.push("v11exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+vsteps.join(" | ");
  document.title=window.__testResult}
-if(location.search.indexOf("shotmap")>-1){startGame("empire");game.money=9999;game.ownedCount=10;openWorld()}
-else if(location.search.indexOf("shotreward")>-1){startGame("normal");openRewardPanel()}
-else if(location.search.indexOf("shotmini")>-1){startGame("normal");openReward("coinrain")}
+if(location.search.indexOf("shotmap")>-1){startGame();game.money=9999;game.ownedCount=10;openWorld()}
+else if(location.search.indexOf("shotreward")>-1){startGame();openRewardPanel()}
+else if(location.search.indexOf("shotmini")>-1){startGame();openReward("coinrain")}
 
 
 /* ===== v13 TOP5 systems ===== */
@@ -1382,11 +1422,11 @@ function spawnVip(){if(!game||!game.running||$("vipBtn"))return false;
  setTimeout(function(){if(b.parentNode)b.remove()},6000);return true}
 var _advance=advanceTime;
 advanceTime=function(now){_advance(now);if(!game||!game.running)return;
- var s=ensureSys(),elapsed=game.mode.duration-game.remaining;
+ var s=ensureSys(),elapsed=game.elapsed;
  var auto=location.search.indexOf("test")<0;
- if(auto&&game.ownedCount>=1&&elapsed>=s.nextEvent&&game.remaining>6&&$("eventWrap").hidden&&$("drawerWrap").hidden){
+ if(auto&&game.ownedCount>=1&&elapsed>=s.nextEvent&&$("eventWrap").hidden&&$("drawerWrap").hidden){
   s.nextEvent=elapsed+16+Math.random()*10;triggerEvent()}
- else if(auto&&game.ownedCount>=1&&elapsed>=s.nextVip&&game.remaining>5){
+ else if(auto&&game.ownedCount>=1&&elapsed>=s.nextVip){
   s.nextVip=elapsed+11+Math.random()*7;spawnVip()}};
 /* talents */
 function hireTalent(id){var s=ensureSys();if(!s||s.talents[id])return false;
@@ -1469,7 +1509,7 @@ window.__v13={triggerEvent:triggerEvent,spawnVip:spawnVip,hireTalent:hireTalent,
 if(location.search.indexOf("test")>-1&&window.__testResult){
  var tsteps=[],tassert=function(n,ok){tsteps.push(n+":"+ (ok?"OK":"FAIL"))};
  try{
-  startGame("empire");game.money=5000;
+  startGame();game.money=5000;
   tassert("nav5tabs",document.querySelectorAll("#bottomNav button").length===5);
   tassert("sysBar",!!$("sysBar")&&!!$("sysMult"));
   openDrawer("talent");
@@ -1509,7 +1549,7 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
  }catch(e){tsteps.push("v13exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+tsteps.join(" | ");
  document.title=window.__testResult}
-if(location.search.indexOf("shotv13")>-1){startGame("empire");game.money=2600;
+if(location.search.indexOf("shotv13")>-1){startGame();game.money=2600;
  var g13=0;while(game.ownedCount<8&&g13++<20)
   game.shops.slice().forEach(function(sh){if(!sh.owned&&game.ownedCount<8)sh.buy()});
  game.shops.forEach(function(sh,i){if(sh.owned&&i%2===0)sh.upgrade()});
@@ -1534,8 +1574,9 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
    点建筑走射线检测，点按钮走原 DOM 逻辑，两者不冲突。WebGL 不可用时保留 v16 SVG。 */
 (function(){
 var THREE=window.__THREE_EMBEDDED__||null;
-var V17={ok:false,version:"v17",scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
- buildingCount:function(){var n=0;V17.scenes.forEach(function(r){if(r)n+=r.hits.length});return n}};
+var V17={ok:false,version:"v18",scenes:[],peds:[],cars:[],actorScene:null,THREE:THREE,
+ buildingCount:function(){var n=0;V17.scenes.forEach(function(r){if(r)n+=r.hits.length});return n},
+ landmarkCount:function(){var n=0;if(typeof game!=="undefined"&&game)game.shops.forEach(function(s){if(s._3d&&s._3d.landmark&&s._3d.landmark.children.length>2)n++});return n}};
 window.__v17=V17;
 if(!THREE)return;
 var renderer=null;
@@ -1727,8 +1768,170 @@ function box(w,h,d,mat,x,y,z){
  m.position.set(x||0,y||0,z||0);return m}
 
 /* ---------- 店铺建筑 ---------- */
-var SHOP_Z=[-22,-15,-8,-1],SHOP_X=5.35;
-function targetH(shop){return[5.2,6.2,7.8,9.6][shop.level]}
+var SHOP_Z=[-20.5,-14.5,-8.5,-2.5],SHOP_X=5.0;
+function targetH(shop){return[3.6,4.4,5.4,6.6][shop.level]}
+
+/* ---------- v18 标志性建筑：一眼认出业态 ---------- */
+function lm(c,e){return new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:.15,emissive:new THREE.Color(e==null?c:e),emissiveIntensity:.72})}
+function sph(r,mat,x,y,z,sx,sy,sz){var m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);
+ m.position.set(x||0,y||0,z||0);if(sx)m.scale.set(sx,sy||sx,sz||sx);return m}
+function cyl(rt,rb,h,mat,x,y,z,seg){var m=new THREE.Mesh(
+ new THREE.CylinderGeometry(rt,rb,h,seg||20),mat);m.position.set(x||0,y||0,z||0);return m}
+function cone(r,h,mat,x,y,z,seg){var m=new THREE.Mesh(
+ new THREE.ConeGeometry(r,h,seg||20),mat);m.position.set(x||0,y||0,z||0);return m}
+function tor(r,t,mat,x,y,z){var m=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,32),mat);
+ m.position.set(x||0,y||0,z||0);return m}
+function buildLandmark(shop){
+ var g=new THREE.Group();g.name="landmark-"+shop.name;
+ var spin=null;
+ function add(){for(var i=0;i<arguments.length;i++)g.add(arguments[i])}
+ switch(shop.name){
+ case "汉堡店": /* 巨型汉堡 红黄 */
+  add(cyl(1.25,1.25,.16,lm(0xD93636),0,.08,0));
+  add(sph(1.05,lm(0xF2B45C),0,.42,0,1,.42,1));
+  add(cyl(1.12,1.12,.3,lm(0x6B3A1E),0,.72,0));
+  var cheese=box(1.9,.1,1.9,lm(0xFFC329),0,.92,0);cheese.rotation.y=.5;add(cheese);
+  add(cyl(1.14,1.14,.16,lm(0xE5484D),0,1.04,0));
+  add(cyl(1.18,1.05,.2,lm(0x58B368),0,1.2,0));
+  add(sph(1.08,lm(0xF7C873),0,1.34,0,1,.62,1));
+  [[-.5,.3],[.1,.62],[.55,.1],[-.2,-.5],[.4,-.45]].forEach(function(q){
+   add(sph(.07,lm(0xFFF3D6),q[0],1.92-Math.abs(q[0])*.22,q[1]))});
+  break;
+ case "奶茶店": /* 巨型奶茶杯 */
+  add(cyl(.82,.6,1.85,lm(0xF6C6D8),0,.95,0));
+  add(cyl(.78,.58,.8,lm(0xD98A4B),0,.48,0));
+  [[-.3,.22],[.25,.2],[0,.42],[-.15,.6],[.35,.55]].forEach(function(q){
+   add(sph(.15,lm(0x2A1A12),q[0],q[1],.42))});
+  add(cyl(.88,.88,.16,lm(0xFFFFFF),0,1.95,0));
+  var straw=cyl(.09,.09,1.5,lm(0xE5487E),.34,2.5,0);straw.rotation.z=-.32;add(straw);
+  break;
+ case "面包店": /* 大面包 */
+  add(sph(1.05,lm(0xD99A4E),0,.62,0,1.25,.62,.85));
+  [-.55,0,.55].forEach(function(qx){var cut=box(.14,.1,.9,lm(0xF7DCA8),qx,1.18,0);
+   cut.rotation.z=.5;add(cut)});
+  add(cyl(1.3,1.3,.12,lm(0x8A5A3B),0,.06,0));
+  break;
+ case "水果店": /* 大苹果+橙子 */
+  add(sph(.92,lm(0xE5484D),-.25,.95,0,1,.95,1));
+  add(cyl(.06,.09,.55,lm(0x5A3A1E),-.25,1.95,0));
+  add(sph(.34,lm(0x58B368),.05,2.05,0,1.3,.35,.6));
+  add(sph(.55,lm(0xF59A23),.85,.55,.35));
+  break;
+ case "咖啡店": /* 咖啡杯 */
+  add(cyl(1.15,1.15,.1,lm(0xFFFFFF),0,.05,0));
+  add(cyl(.8,.62,1.25,lm(0xFFFFFF),0,.78,0));
+  add(cyl(.74,.68,.55,lm(0x8A5A3B),0,.72,0));
+  add(cyl(.76,.76,.08,lm(0x4A2C16),0,1.44,0));
+  var hd=tor(.42,.1,lm(0xFFFFFF),.88,.85,0);add(hd);
+  break;
+ case "披萨店": /* 大披萨立起 */
+  var pz=new THREE.Group();pz.rotation.x=-.5;pz.position.y=1.05;
+  pz.add(cyl(1.2,1.2,.14,lm(0xE8B15E),0,0,0));
+  pz.add(cyl(1.05,1.05,.17,lm(0xFFC329),0,.02,0));
+  [[-.5,.3],[.45,.45],[0,-.15],[-.35,-.6],[.6,-.4]].forEach(function(q){
+   pz.add(cyl(.2,.2,.2,lm(0xC0392B),q[0],.05,q[1]))});
+  add(pz);add(box(.18,1.1,.18,darkMetal,0,.5,-.3));add(cyl(1.05,1.15,.12,lm(0x8E1F3C),0,.06,0));
+  break;
+ case "甜品店": /* 蛋糕 */
+  add(cyl(1.15,1.15,.12,lm(0xFFFFFF),0,.06,0));
+  add(cyl(.95,.95,.62,lm(0xF6C6D8),0,.45,0));
+  add(cyl(.72,.72,.55,lm(0xFFFFFF),0,1.02,0));
+  add(cyl(.48,.48,.48,lm(0xE5487E),0,1.52,0));
+  add(sph(.2,lm(0xD93636),0,1.95,0));
+  break;
+ case "便利店": /* 购物车+24H灯箱 */
+  add(box(1.7,.85,1.05,lm(0x49B8AE),0,.85,0));
+  add(box(1.78,.16,1.12,lm(0xF59A23),0,1.34,0));
+  [[-.6,.4],[.6,.4],[-.6,-.4],[.6,-.4]].forEach(function(q){
+   var w=tor(.19,.06,darkMetal,q[0],.2,q[1]);add(w)});
+  var hd2=tor(.5,.06,lm(0xF59A23),-1.05,1.25,0);hd2.rotation.y=Math.PI/2;add(hd2);
+  break;
+ case "服装店": /* T恤 */
+  add(box(1.25,1.5,.32,lm(0x4A90D9),0,.95,0));
+  var sl=box(.62,.85,.3,lm(0x4A90D9),-.85,1.35,0);sl.rotation.z=.65;add(sl);
+  var sr=box(.62,.85,.3,lm(0x4A90D9),.85,1.35,0);sr.rotation.z=-.65;add(sr);
+  add(tor(.3,.05,goldMat,0,1.82,0));
+  break;
+ case "鞋店": /* 运动鞋 */
+  add(box(2.1,.28,.85,lm(0xFFFFFF),0,.16,0));
+  add(sph(.62,lm(0xE5484D),.62,.48,0,1.25,.62,.68));
+  add(box(1.15,.72,.8,lm(0xE5484D),-.42,.62,0));
+  add(box(.9,.16,.84,lm(0xFFFFFF),-.1,.78,0));
+  break;
+ case "珠宝店": /* 大钻石+金戒 */
+  var dia=cone(.95,1.5,lm(0x7FE3F5,0x2A9AB8),0,.95,0,6);dia.rotation.x=Math.PI;add(dia);
+  add(cone(.95,.55,lm(0xC8F4FF,0x2A9AB8),0,1.95,0,6));
+  var ring2=tor(1.15,.11,goldMat,0,.75,-.25);ring2.rotation.x=.35;add(ring2);
+  break;
+ case "数码店": /* 大手机 */
+  add(box(1.05,2.0,.16,darkMetal,0,1.05,0));
+  add(box(.9,1.72,.05,lm(0x3A66A8,0x6FB7FF),0,1.02,.1));
+  add(sph(.07,goldBright,0,.18,.12));
+  break;
+ case "餐厅": /* 餐盖 */
+  add(cyl(1.3,1.3,.12,goldMat,0,.08,0));
+  add(sph(1.05,lm(0xD8DEE8,0x8A94A8),0,.2,0,1,.78,1));
+  add(sph(.17,goldMat,0,1.12,0));
+  break;
+ case "影院": /* 大银幕+胶片 */
+  add(box(2.3,1.45,.16,lm(0xF4F8FF,0xBFD8FF),0,1.05,0));
+  add(box(.34,1.6,.2,lm(0x8E1F3C),-1.28,1.0,0));
+  add(box(.34,1.6,.2,lm(0x8E1F3C),1.28,1.0,0));
+  var reel=tor(.42,.09,darkMetal,.95,2.05,.1);add(reel);
+  add(sph(.11,goldBright,.95,2.05,.12));
+  break;
+ case "健身房": /* 哑铃 */
+  var bar=cyl(.09,.09,2.5,darkMetal,0,.95,0);bar.rotation.z=Math.PI/2;add(bar);
+  [[-1.05,.62],[-.78,.48],[.78,.48],[1.05,.62]].forEach(function(q){
+   var pl=cyl(q[1],q[1],.24,lm(0x2E3444,0x57A6AD),q[0],.95,0);
+   pl.rotation.z=Math.PI/2;add(pl)});
+  break;
+ case "游戏厅": /* 街机 */
+  add(box(1.25,2.0,.95,lm(0x6B3E8E),0,1.0,0));
+  add(box(.95,.85,.06,lm(0x7FE3F5,0x2A9AB8),0,1.45,.5));
+  add(cyl(.045,.045,.5,darkMetal,-.28,.72,.55));
+  add(sph(.13,lm(0xE5484D),-.28,1.0,.55));
+  add(sph(.1,lm(0xFFC329),.3,.72,.52));
+  break;
+ case "酒店": /* 高楼+五星 */
+  add(box(1.15,2.5,1.15,lm(0x2A3A5E,0xDBA143),0,1.25,0));
+  for(var wy=0;wy<5;wy++)for(var wx=0;wx<3;wx++)
+   add(box(.2,.26,.04,goldBright,-.34+wx*.34,.45+wy*.44,.6));
+  for(var st2=0;st2<5;st2++)add(sph(.13,goldBright,-.72+st2*.36,2.78,0));
+  break;
+ case "商场": /* 购物袋 */
+  add(box(1.5,1.55,.85,lm(0xD77CA2),0,.85,0));
+  var bh=tor(.48,.07,goldMat,0,1.72,0);add(bh);
+  add(sph(.34,goldBright,0,.92,.46,1,1,.35));
+  break;
+ case "银行": /* 神庙柱+金币 */
+  [-.85,-.3,.3,.85].forEach(function(qx){
+   add(cyl(.15,.17,1.55,lm(0xE8E2D2),qx,.85,0))});
+  var ped=cone(1.45,.62,lm(0x547CB0),0,1.95,0,4);ped.rotation.y=Math.PI/4;
+  ped.scale.z=.55;add(ped);
+  add(box(2.2,.2,1.0,lm(0xE8E2D2),0,.12,0));
+  var coin=cyl(.42,.42,.1,goldBright,0,1.0,.42);coin.rotation.x=Math.PI/2;add(coin);
+  break;
+ case "游乐园": /* 摩天轮 */
+  spin=new THREE.Group();spin.position.y=1.55;
+  spin.add(tor(1.25,.08,lm(0xE5487E),0,0,0));
+  for(var sp=0;sp<6;sp++){var a2=sp/6*Math.PI*2;
+   var spoke=cyl(.035,.035,2.4,goldMat,0,0,0);spoke.rotation.z=a2;spin.add(spoke);
+   var cab=sph(.21,lm([0xFFC329,0x7FE3F5,0xE5487E,0x58B368,0xF59A23,0xB58BFF][sp]),
+    Math.cos(a2)*1.25,Math.sin(a2)*1.25,0);spin.add(cab)}
+  add(spin);
+  var legL=box(.13,1.7,.13,darkMetal,-.55,.8,0);legL.rotation.z=.35;add(legL);
+  var legR=box(.13,1.7,.13,darkMetal,.55,.8,0);legR.rotation.z=-.35;add(legR);
+  add(sph(.18,goldBright,0,1.55,.08));
+  break;
+ default:
+  add(sph(.8,goldMat,0,1.0,0));
+ }
+ g.scale.setScalar(1.28);
+ g.userData.spin=spin;
+ return g;
+}
+
 function buildShop(shop,rec){
  var i=shop.id%4,left=i%2===0;
  var g=new THREE.Group();
@@ -1744,9 +1947,9 @@ function buildShop(shop,rec){
  var trimR=new THREE.Mesh(trimGeo,goldMat);trimR.position.set(2.7,0,1.52);g.add(trimR);
  g.add(box(5.8,.34,3.5,std(0x1A2030,.65,.4),0,.17,.1));               /* 基座 */
  g.add(box(5.8,.09,.12,goldMat,0,.36,1.82));                          /* 基座金线 */
- var signBack=box(4.5,1.06,.2,darkMetal,0,0,1.62);g.add(signBack);
+ var signBack=box(5.0,1.18,.2,darkMetal,0,0,1.62);g.add(signBack);
  var signMat=new THREE.MeshBasicMaterial({toneMapped:false});
- var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.35,.96),signMat);
+ var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.85,1.08),signMat);
  sign.position.set(0,0,1.74);g.add(sign);
  var signGroup=new THREE.Group();signGroup.add(signBack);signGroup.add(sign);
  signGroup.rotation.y=left?-.28:.28;signGroup.position.x=left?-.55:.55;g.add(signGroup);
@@ -1778,12 +1981,13 @@ function buildShop(shop,rec){
    depthWrite:false,blending:THREE.AdditiveBlending}));
  doorGlow.rotation.x=-Math.PI/2;doorGlow.position.set(0,.04,2.4);g.add(doorGlow);
  var shadow=blob(7.2,5.4,.9);shadow.position.z=.5;g.add(shadow);
+ var landmark=buildLandmark(shop);g.add(landmark);
  var hit=new THREE.Mesh(hitGeo,hitMat);hit.userData.shopId=shop.id;g.add(hit);
  rec.scene.add(g);rec.hits.push(hit);
  shop._3d={group:g,body:body,facadeMat:facadeMat,sideMat:sideMat,signMat:signMat,
   signGroup:signGroup,awning:awning,awnEdge:awnEdge,awnMat:awnMat,roofSlab:roofSlab,
   roofTrim:roofTrim,crown:crown,pips:pips,trimL:trimL,trimR:trimR,hit:hit,
-  doorGlow:doorGlow,h:targetH(shop),targetH:targetH(shop),bounce:0,left:left};
+  doorGlow:doorGlow,landmark:landmark,h:targetH(shop),targetH:targetH(shop),bounce:0,left:left};
  syncShop(shop);layoutShop(shop,0);
 }
 function syncShop(shop){var b=shop._3d;if(!b)return;
@@ -1801,12 +2005,16 @@ function syncShop(shop){var b=shop._3d;if(!b)return;
  b.targetH=targetH(shop);
 }
 function layoutShop(shop,t){var b=shop._3d;if(!b)return;var h=b.h;
- b.body.scale.y=h;b.trimL.scale.y=h;b.trimR.scale.y=h;b.hit.scale.y=h+.9;
+ b.body.scale.y=h;b.trimL.scale.y=h;b.trimR.scale.y=h;b.hit.scale.y=h+2.6;
  b.signGroup.position.y=h-.72;
  b.roofSlab.position.y=h+.15;b.roofTrim.position.y=h+.34;
- b.crown.position.y=h+.95;
+ b.crown.position.y=h+3.1;
+ if(b.landmark){b.landmark.position.y=h+.42;
+  b.landmark.rotation.y=Math.sin(t*.8+shop.id)*.22;
+  var _sp=b.landmark.userData.spin;if(_sp)_sp.rotation.z=t*.45}
  if(b.crown.visible)b.crown.rotation.y=t*.9;
  b.pips.forEach(function(p){p.position.y=h+.02});
+ if(b.landmark)b.landmark.scale.setScalar(shop.owned?1.5:1.34);
  var s=1;
  if(b.bounce>0)s=1+Math.sin(Math.min(1,b.bounce)*Math.PI)*.07;
  var afford=!shop.owned&&typeof game!=="undefined"&&game&&game.money>=shop.price;
@@ -1818,7 +2026,7 @@ function layoutShop(shop,t){var b=shop._3d;if(!b)return;var h=b.h;
 function buildStreetScene(rec){
  var scene=rec.scene,di=rec.districtIndex,r=rng(di*17+5);
  scene.background=new THREE.Color(0x0A1230);
- scene.fog=new THREE.Fog(0x0A1230,27,72);
+ scene.fog=new THREE.Fog(0x0A1230,46,105);
  scene.add(new THREE.HemisphereLight(0x4A62A8,0x2A1A0C,1.45));
  var moon=new THREE.DirectionalLight(0xAFC6FF,1.15);
  moon.position.set(-10,16,7);scene.add(moon);
@@ -1874,7 +2082,7 @@ function buildStreetScene(rec){
    var a=r()*6.28;dot.position.set(Math.cos(a)*.85,1.6+r()*1.3,Math.sin(a)*.85);grp.add(dot)}
   grp.add(blob(2.2,2.2,.8));scene.add(grp)});
  /* 街区牌坊 */
- var arch=new THREE.Group();arch.position.z=-27.5;
+ var arch=new THREE.Group();arch.position.z=-27;arch.scale.setScalar(.82);
  [-4.95,4.95].forEach(function(ax){
   arch.add(box(.62,7.4,.62,std(0x141A2A,.55,.5),ax,3.7,0));
   arch.add(box(.8,.5,.8,goldMat,ax,7.35,0));
@@ -1893,7 +2101,7 @@ function buildStreetScene(rec){
  var towerMat=new THREE.MeshStandardMaterial({map:towerTex(),roughness:.8,metalness:.2,
   emissive:0xFFFFFF,emissiveMap:towerTex(),emissiveIntensity:.55});
  for(var ti=0;ti<16;ti++){
-  var sd2=ti%2?1:-1,tx=sd2*(11.5+r()*6),tz=2-r()*36,th=9+r()*13,tw=3.6+r()*3;
+  var sd2=ti%2?1:-1,tx=sd2*(15+r()*7),tz=2-r()*38,th=8+r()*11,tw=3.6+r()*3;
   if(ti>11){tx=-18+r()*36;tz=-36-r()*7;th=12+r()*15}
   var tower=new THREE.Mesh(new THREE.BoxGeometry(tw,th,tw),towerMat);
   tower.position.set(tx,th/2-.2,tz);scene.add(tower);
@@ -1930,11 +2138,11 @@ function initStreet(section){
  canvas.setAttribute("aria-label","真3D街道：点店铺买店或赚钱");
  street.insertBefore(canvas,street.firstChild);
  var badge=document.createElement("div");badge.className="v17badge";
- badge.textContent="真3D · v17";street.appendChild(badge);
+ badge.textContent="真3D · v18";street.appendChild(badge);
  var rec={section:section,street:street,canvas:canvas,ctx:canvas.getContext("2d"),
   scene:new THREE.Scene(),districtIndex:di,hits:[],
-  camera:new THREE.PerspectiveCamera(62,302/566,.1,180)};
- rec.camera.position.set(0,7.7,16.9);rec.camera.lookAt(0,1.9,-9);
+  camera:new THREE.PerspectiveCamera(48,390/690,.1,260)};
+ rec.camera.position.set(10,36,24);rec.camera.lookAt(0,0,-11);
  buildStreetScene(rec);
  street.classList.add("v17-3d");
  var downPos=null;
@@ -2150,8 +2358,8 @@ function loop(now){
   if(rec.canvas.width!==bw||rec.canvas.height!==bh){
    rec.canvas.width=bw;rec.canvas.height=bh}
   rec.camera.aspect=r.width/r.height;rec.camera.updateProjectionMatrix();
-  rec.camera.position.x=Math.sin(now/4600)*.32;
-  rec.camera.lookAt(0,1.9,-9);
+  rec.camera.position.x=10+Math.sin(now/4600)*.3;
+  rec.camera.lookAt(0,0,-11);
   renderer.setSize(bw,bh,false);
   renderer.render(rec.scene,rec.camera);
   rec.ctx.drawImage(renderer.domElement,0,0);
@@ -2179,12 +2387,12 @@ Shop.prototype.upgrade=function(){var lv=this.level,ok=_up17.call(this);
 initAllStreets();
 
 /* ---------- v17 截图模式：四种状态同框 ---------- */
-if(location.search.indexOf("shotv17")>-1){
- startGame("empire");game.money=2600;
+if(location.search.indexOf("shotv17")>-1||location.search.indexOf("shotv18")>-1){
+ startGame();game.money=2600;
  game.shops[0].buy();game.shops[0].upgrade();game.shops[0].upgrade();
  game.shops[1].buy();game.shops[1].upgrade();
  game.shops[2].buy();
- game.money=1860;game.remaining=42.5;game.endTime=performance.now()+42500;
+ game.money=1860;game.elapsed=754;
  if(typeof ensureSys==="function"){var _s17=ensureSys();
   _s17.nextEvent=1e9;_s17.nextVip=1e9;game.nextBurst=1e9}
  game.shops.forEach(function(s){if(s._3d){s._3d.h=s._3d.targetH;s._3d.bounce=0;
@@ -2198,14 +2406,14 @@ if(location.search.indexOf("shotv17")>-1){
  document.querySelectorAll(".float-coin,.coin-burst,.gold-sweep").forEach(function(e){e.remove()});
  $("comboBanner").classList.remove("show");
  cancelAnimationFrame(rafId);
- updateHUD();showToast("👆 点3D店铺赚钱，点待售楼开新店！");window.scrollTo(0,0);
+ updateHUD();showToast("👆 汉堡店奶茶店一眼认出，点店赚钱！");window.scrollTo(0,0);
 }
 
 /* ---------- v17 断言（追加在原 54 项之后） ---------- */
 if(location.search.indexOf("test")>-1&&window.__testResult){
  var steps17=[],assert17=function(n,ok){steps17.push(n+":"+(ok?"OK":"FAIL"))};
  try{
-  startGame("normal");game.money=100;
+  startGame();game.money=100;
   assert17("v17ThreeLoaded",!!THREE&&THREE.REVISION==="160"&&V17.ok===true);
   assert17("v17BuildingsEqShops",V17.buildingCount()===game.shops.length&&
    game.shops.every(function(s){return!!s._3d}));
@@ -2226,11 +2434,17 @@ if(location.search.indexOf("test")>-1&&window.__testResult){
   [0,1,3].forEach(function(i){game.shops[i].buy()});
   assert17("v17District2Buildings",V17.scenes.filter(Boolean).length===2&&
    V17.buildingCount()===game.shops.length&&game.shops.length===8);
-  startGame("empire");game.money=99999;var guard17=0;
+  startGame();game.money=99999;var guard17=0;
   while(game.ownedCount<game.totalShops&&guard17++<30)
    game.shops.slice().forEach(function(sh){if(!sh.owned)sh.buy()});
   assert17("v17Empire20Buildings",game.shops.length===20&&
    V17.scenes.filter(Boolean).length===5&&V17.buildingCount()===20);
+
+  assert17("v18Landmarks",V17.landmarkCount()===20);
+  var _st=document.querySelector(".street");
+  assert17("v18MapRatio",_st.getBoundingClientRect().height/window.innerHeight>.68);
+  var _cam=V17.scenes[0].camera;
+  assert17("v18IsoCamera",_cam.position.y>18&&_cam.fov<=48);
  }catch(e){steps17.push("v17exception:"+e.message)}
  window.__testResult=window.__testResult+" | "+steps17.join(" | ");
  document.title=window.__testResult;
